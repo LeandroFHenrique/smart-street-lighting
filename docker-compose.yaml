@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
 
   # -----------------------------------------------
@@ -7,15 +5,22 @@ services:
   # -----------------------------------------------
   # Context Broker: Orion-LD
   orion-ld:
-    image: fiware/orion-ld@sha256:ee3eec931379eac582a55acd04021183fe9ee700f2ecbd995d817c08971018cb   #post-v1.12.0
+    image: fiware/orion-ld@sha256:ee3eec931379eac582a55acd04021183fe9ee700f2ecbd995d817c08971018cb   # post-v1.12.0
     container_name: fiware-orion-ld
     hostname: orion-ld
     restart: unless-stopped
     depends_on:
-      - mongo-db
+      mongo-db:
+        condition: service_healthy
     ports:
       - "${ORION_HOST_PORT}:1026"
     command: -dbhost mongo-db -logLevel DEBUG
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:1026/version || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   # Banco de Dados para o Orion e IoT Agent: MongoDB
   mongo-db:
@@ -27,13 +32,19 @@ services:
       - "${MONGO_HOST_PORT}:27017"
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   # -----------------------------------------------
   # CAMADA DE INTERFACE IOT
   # -----------------------------------------------
   # Broker MQTT
   mosquitto:
-    image: eclipse-mosquitto:1.6.14 # Usando a versão 1.6 para evitar configs complexas de autenticação no Hello World
+    image: eclipse-mosquitto:1.6.14 # Versão 1.6 para evitar configs complexas de autenticação
     container_name: mosquitto
     hostname: mosquitto
     restart: unless-stopped
@@ -48,9 +59,12 @@ services:
     hostname: iot-agent
     restart: unless-stopped
     depends_on:
-      - mongo-db
-      - orion-ld
-      - mosquitto
+      mongo-db:
+        condition: service_healthy
+      orion-ld:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
     ports:
       - "${IOTA_NORTH_HOST_PORT}:4041"
       - "${IOTA_HTTP_HOST_PORT}:7896"
@@ -68,7 +82,6 @@ services:
       - IOTA_PROVIDER_URL=http://iot-agent:4041
       - IOTA_FALLBACK_TENANT=openiot
       - IOTA_MULTI_CORE=true
-      # Configurações para conexão com o MQTT (Faltavam no seu arquivo)
       - IOTA_MQTT_HOST=mosquitto
       - IOTA_MQTT_PORT=1883
 
@@ -82,21 +95,29 @@ services:
     hostname: cratedb
     restart: unless-stopped
     ports:
-      - "${CRATE_HTTP_HOST_PORT}:4200"
+      - "${CRATE_HTTP_HOST_PORT}:4200" # Interface Web do CrateDB
       - "${CRATE_TRANSPORT_HOST_PORT}:4300"
     command: crate -Cauth.host_based.enabled=false -Ccluster.name=democluster -Chttp.cors.enabled=true -Chttp.cors.allow-origin="*"
     volumes:
       - cratedata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:4200/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   # Serviço para armazenamento de histórico: QuantumLeap
   quantumleap:
-    image: orchestracities/quantumleap@sha256:6a1e10c6c2c19cb13c9e4f46263ef8be35f1034b7d0035bfd35949bc7a14742d   #0.8.3-dev
+    image: orchestracities/quantumleap@sha256:6a1e10c6c2c19cb13c9e4f46263ef8be35f1034b7d0035bfd35949bc7a14742d   # 0.8.3-dev
     container_name: fiware-quantumleap
     hostname: quantumleap
     restart: unless-stopped
     depends_on:
-      - cratedb
-      - orion-ld
+      cratedb:
+        condition: service_healthy
+      orion-ld:
+        condition: service_healthy
     ports:
       - "${QL_HOST_PORT}:8668"
     environment:
@@ -110,11 +131,11 @@ services:
     hostname: grafana
     restart: unless-stopped
     depends_on:
-      - cratedb
+      cratedb:
+        condition: service_healthy
     ports:
       - "${GRAFANA_HOST_PORT}:3000"
     environment:
-      # Instalando plugins úteis para cidades inteligentes (opcional)
       - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-worldmap-panel
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
@@ -122,3 +143,7 @@ services:
 volumes:
   mongo-data:
   cratedata:
+
+networks:
+  default:
+    name: fiware
