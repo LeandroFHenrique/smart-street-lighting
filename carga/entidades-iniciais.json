@@ -1,0 +1,1498 @@
+[
+  {
+    "id": "urn:ngsi-ld:StreetlightControlCabinet:CC01",
+    "type": "StreetlightControlCabinet",
+    "name": {
+      "type": "Property",
+      "value": "Armario de comando CC01 - Setor A"
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G01"
+    },
+    "workingMode": {
+      "type": "Property",
+      "value": "automatic"
+    },
+    "features": {
+      "type": "Property",
+      "value": [
+        "astronomicalClock",
+        "individualControl"
+      ]
+    },
+    "cupboardMadeOf": {
+      "type": "Property",
+      "value": "metal"
+    },
+    "maximumPowerAvailable": {
+      "type": "Property",
+      "value": 5,
+      "unitCode": "KWT"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.2004,
+          -5.8417
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:StreetlightGroup:G01",
+    "type": "StreetlightGroup",
+    "name": {
+      "type": "Property",
+      "value": "Grupo G01 - Setor A do campus"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01"
+    },
+    "switchingMode": {
+      "type": "Property",
+      "value": [
+        "night-ON"
+      ]
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1994,
+          -5.842
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:StreetlightControlCabinet:CC02",
+    "type": "StreetlightControlCabinet",
+    "name": {
+      "type": "Property",
+      "value": "Armario de comando CC02 - Setor B"
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G02"
+    },
+    "workingMode": {
+      "type": "Property",
+      "value": "automatic"
+    },
+    "features": {
+      "type": "Property",
+      "value": [
+        "astronomicalClock",
+        "individualControl"
+      ]
+    },
+    "cupboardMadeOf": {
+      "type": "Property",
+      "value": "metal"
+    },
+    "maximumPowerAvailable": {
+      "type": "Property",
+      "value": 5,
+      "unitCode": "KWT"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1989,
+          -5.8433
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:StreetlightGroup:G02",
+    "type": "StreetlightGroup",
+    "name": {
+      "type": "Property",
+      "value": "Grupo G02 - Setor B do campus"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC02"
+    },
+    "switchingMode": {
+      "type": "Property",
+      "value": [
+        "night-ON"
+      ]
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1979,
+          -5.8436
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-001",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 001"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:001"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0001"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.2,
+          -5.842
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:001",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 001 - Setor A"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.2,
+          -5.842
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "road"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G01"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-001"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-002",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 002"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:002"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0002"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1997,
+          -5.842
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:002",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 002 - Setor A"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1997,
+          -5.842
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "road"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G01"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-002"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-003",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 003"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:003"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0003"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1994,
+          -5.842
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:003",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 003 - Setor A"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1994,
+          -5.842
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "pedestrianPath"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G01"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-003"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-004",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 004"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:004"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0004"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1991,
+          -5.842
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:004",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 004 - Setor A"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1991,
+          -5.842
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "road"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G01"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-004"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-005",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 005"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:005"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0005"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1988,
+          -5.842
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:005",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 005 - Setor A"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1988,
+          -5.842
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "parking"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G01"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-005"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-006",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 006"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:006"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0006"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1985,
+          -5.8436
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:006",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 006 - Setor B"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1985,
+          -5.8436
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "road"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G02"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC02"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-006"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-007",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 007"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:007"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0007"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1982,
+          -5.8436
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:007",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 007 - Setor B"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1982,
+          -5.8436
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "road"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G02"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC02"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-007"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-008",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 008"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:008"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0008"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1979,
+          -5.8436
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:008",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 008 - Setor B"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1979,
+          -5.8436
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "pedestrianPath"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G02"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC02"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-008"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-009",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 009"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:009"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0009"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1976,
+          -5.8436
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:009",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 009 - Setor B"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1976,
+          -5.8436
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "road"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G02"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC02"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-009"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Device:SL-010",
+    "type": "Device",
+    "name": {
+      "type": "Property",
+      "value": "Controlador do poste 010"
+    },
+    "deviceCategory": {
+      "type": "Property",
+      "value": [
+        "sensor",
+        "actuator"
+      ]
+    },
+    "controlledProperty": {
+      "type": "Property",
+      "value": [
+        "light",
+        "power",
+        "electricityConsumption"
+      ]
+    },
+    "supportedProtocol": {
+      "type": "Property",
+      "value": [
+        "mqtt"
+      ]
+    },
+    "controlledAsset": {
+      "type": "Property",
+      "value": [
+        "urn:ngsi-ld:Streetlight:010"
+      ]
+    },
+    "serialNumber": {
+      "type": "Property",
+      "value": "SL-CTRL-0010"
+    },
+    "firmwareVersion": {
+      "type": "Property",
+      "value": "1.0.0"
+    },
+    "deviceState": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1973,
+          -5.8436
+        ]
+      }
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:Streetlight:010",
+    "type": "Streetlight",
+    "name": {
+      "type": "Property",
+      "value": "Poste 010 - Setor B"
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1973,
+          -5.8436
+        ]
+      }
+    },
+    "locationCategory": {
+      "type": "Property",
+      "value": "parking"
+    },
+    "lanternHeight": {
+      "type": "Property",
+      "value": 9,
+      "unitCode": "MTR"
+    },
+    "controllingMethod": {
+      "type": "Property",
+      "value": "individual"
+    },
+    "dateServiceStarted": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-11-01T00:00:00Z"
+      }
+    },
+    "refStreetlightGroup": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightGroup:G02"
+    },
+    "refStreetlightControlCabinet": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:StreetlightControlCabinet:CC02"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-010"
+    },
+    "status": {
+      "type": "Property",
+      "value": "ok"
+    },
+    "powerState": {
+      "type": "Property",
+      "value": "off"
+    },
+    "illuminanceLevel": {
+      "type": "Property",
+      "value": 0
+    },
+    "powerConsumption": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "WTT"
+    },
+    "current": {
+      "type": "Property",
+      "value": 0,
+      "unitCode": "AMP"
+    },
+    "voltage": {
+      "type": "Property",
+      "value": 220,
+      "unitCode": "VLT"
+    }
+  }
+]
