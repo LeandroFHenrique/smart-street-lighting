@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+
+  # -----------------------------------------------
+  # CAMADA CORE
+  # -----------------------------------------------
+  # Context Broker: Orion-LD
+  orion-ld:
+    image: fiware/orion-ld:latest
+    container_name: fiware-orion-ld
+    hostname: orion-ld
+    restart: unless-stopped
+    depends_on:
+      - mongo-db
+    ports:
+      - "1026:1026"
+    command: -dbhost mongo-db -logLevel DEBUG
+
+  # Banco de Dados para o Orion e IoT Agent: MongoDB
+  mongo-db:
+    image: mongo:4.4
+    container_name: db-mongo
+    hostname: mongo-db
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  # -----------------------------------------------
+  # CAMADA DE INTERFACE IOT
+  # -----------------------------------------------
+  # Broker MQTT
+  mosquitto:
+    image: eclipse-mosquitto:1.6.14 # Usando a versão 1.6 para evitar configs complexas de autenticação no Hello World
+    container_name: mosquitto
+    hostname: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+
+  # IoT Agent (JSON)
+  iot-agent:
+    image: quay.io/fiware/iotagent-json:latest
+    container_name: fiware-iot-agent
+    hostname: iot-agent
+    restart: unless-stopped
+    depends_on:
+      - mongo-db
+      - orion-ld
+      - mosquitto
+    ports:
+      - "4041:4041"
+      - "7896:7896"
+    environment:
+      - IOTA_CB_HOST=orion-ld
+      - IOTA_CB_PORT=1026
+      - IOTA_NORTH_PORT=4041
+      - IOTA_REGISTRY_TYPE=mongodb
+      - IOTA_LOG_LEVEL=DEBUG
+      - IOTA_TIMESTAMP=true
+      - IOTA_CB_NGSI_VERSION=ld
+      - IOTA_AUTOCAST=true
+      - IOTA_MONGO_URI=mongodb://mongo-db:27017/iotagent
+      - IOTA_HTTP_PORT=7896
+      - IOTA_PROVIDER_URL=http://iot-agent:4041
+      - IOTA_FALLBACK_TENANT=openiot
+      - IOTA_MULTI_CORE=true
+      # Configurações para conexão com o MQTT (Faltavam no seu arquivo)
+      - IOTA_MQTT_HOST=mosquitto
+      - IOTA_MQTT_PORT=1883
+
+  # -----------------------------------------------
+  # CAMADA DE HISTÓRICO E VISUALIZAÇÃO
+  # -----------------------------------------------
+  # Banco de Dados de Séries Temporais: CrateDB
+  cratedb:
+    image: crate:4.5.1
+    container_name: db-crate
+    hostname: cratedb
+    restart: unless-stopped
+    ports:
+      - "4200:4200" # Interface Web do CrateDB
+      - "4300:4300"
+    command: crate -Cauth.host_based.enabled=false -Ccluster.name=democluster -Chttp.cors.enabled=true -Chttp.cors.allow-origin="*"
+    volumes:
+      - cratedata:/data
+
+  # Serviço para armazenamento de histórico: QuantumLeap
+  quantumleap:
+    image: orchestracities/quantumleap:latest
+    container_name: fiware-quantumleap
+    hostname: quantumleap
+    restart: unless-stopped
+    depends_on:
+      - cratedb
+      - orion-ld
+    ports:
+      - "8668:8668"
+    environment:
+      - CRATE_HOST=cratedb
+      - LOGLEVEL=DEBUG
+
+  # Ferramenta de Visualização: Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fiware-grafana
+    hostname: grafana
+    restart: unless-stopped
+    depends_on:
+      - cratedb
+    ports:
+      - "3000:3000"
+    environment:
+      # Instalando plugins úteis para cidades inteligentes (opcional)
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-worldmap-panel
+
+volumes:
+  mongo-data:
+  cratedata:
