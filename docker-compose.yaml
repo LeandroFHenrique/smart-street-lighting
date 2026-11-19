@@ -39,6 +39,23 @@ services:
       retries: 5
       start_period: 15s
 
+  # Servidor do @context NGSI-LD (Smart Data Models)
+  ld-context:
+    image: nginx:1.27-alpine
+    container_name: fiware-ld-context
+    hostname: ld-context
+    restart: unless-stopped
+    ports:
+      - "${CONTEXT_HOST_PORT}:80"
+    volumes:
+      - ./context:/usr/share/nginx/html:ro
+      - ./nginx/ld-context.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ngsi-context.jsonld || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # -----------------------------------------------
   # CAMADA DE INTERFACE IOT
   # -----------------------------------------------
