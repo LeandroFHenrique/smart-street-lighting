@@ -14,7 +14,7 @@ services:
     depends_on:
       - mongo-db
     ports:
-      - "1026:1026"
+      - "${ORION_HOST_PORT}:1026"
     command: -dbhost mongo-db -logLevel DEBUG
 
   # Banco de Dados para o Orion e IoT Agent: MongoDB
@@ -24,7 +24,7 @@ services:
     hostname: mongo-db
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "${MONGO_HOST_PORT}:27017"
     volumes:
       - mongo-data:/data/db
 
@@ -38,8 +38,8 @@ services:
     hostname: mosquitto
     restart: unless-stopped
     ports:
-      - "1883:1883"
-      - "9001:9001"
+      - "${MQTT_HOST_PORT}:1883"
+      - "${MQTT_WS_HOST_PORT}:9001"
 
   # IoT Agent (JSON)
   iot-agent:
@@ -52,8 +52,8 @@ services:
       - orion-ld
       - mosquitto
     ports:
-      - "4041:4041"
-      - "7896:7896"
+      - "${IOTA_NORTH_HOST_PORT}:4041"
+      - "${IOTA_HTTP_HOST_PORT}:7896"
     environment:
       - IOTA_CB_HOST=orion-ld
       - IOTA_CB_PORT=1026
@@ -82,8 +82,8 @@ services:
     hostname: cratedb
     restart: unless-stopped
     ports:
-      - "4200:4200" # Interface Web do CrateDB
-      - "4300:4300"
+      - "${CRATE_HTTP_HOST_PORT}:4200"
+      - "${CRATE_TRANSPORT_HOST_PORT}:4300"
     command: crate -Cauth.host_based.enabled=false -Ccluster.name=democluster -Chttp.cors.enabled=true -Chttp.cors.allow-origin="*"
     volumes:
       - cratedata:/data
@@ -98,7 +98,7 @@ services:
       - cratedb
       - orion-ld
     ports:
-      - "8668:8668"
+      - "${QL_HOST_PORT}:8668"
     environment:
       - CRATE_HOST=cratedb
       - LOGLEVEL=DEBUG
@@ -112,10 +112,12 @@ services:
     depends_on:
       - cratedb
     ports:
-      - "3000:3000"
+      - "${GRAFANA_HOST_PORT}:3000"
     environment:
       # Instalando plugins úteis para cidades inteligentes (opcional)
       - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-worldmap-panel
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
 
 volumes:
   mongo-data:
