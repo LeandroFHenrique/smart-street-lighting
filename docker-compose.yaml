@@ -7,7 +7,7 @@ services:
   # -----------------------------------------------
   # Context Broker: Orion-LD
   orion-ld:
-    image: fiware/orion-ld:latest
+    image: fiware/orion-ld@sha256:ee3eec931379eac582a55acd04021183fe9ee700f2ecbd995d817c08971018cb   #post-v1.12.0
     container_name: fiware-orion-ld
     hostname: orion-ld
     restart: unless-stopped
@@ -43,7 +43,7 @@ services:
 
   # IoT Agent (JSON)
   iot-agent:
-    image: quay.io/fiware/iotagent-json:latest
+    image: quay.io/fiware/iotagent-json:3.14.0
     container_name: fiware-iot-agent
     hostname: iot-agent
     restart: unless-stopped
@@ -90,7 +90,7 @@ services:
 
   # Serviço para armazenamento de histórico: QuantumLeap
   quantumleap:
-    image: orchestracities/quantumleap:latest
+    image: orchestracities/quantumleap@sha256:6a1e10c6c2c19cb13c9e4f46263ef8be35f1034b7d0035bfd35949bc7a14742d   #0.8.3-dev
     container_name: fiware-quantumleap
     hostname: quantumleap
     restart: unless-stopped
@@ -105,7 +105,7 @@ services:
 
   # Ferramenta de Visualização: Grafana
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.2.3
     container_name: fiware-grafana
     hostname: grafana
     restart: unless-stopped
