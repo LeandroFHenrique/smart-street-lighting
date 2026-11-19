@@ -1,0 +1,21 @@
+{
+  "id": "urn:ngsi-ld:Device:SL-001",
+  "type": "Device",
+  "name": { "type": "Property", "value": "Controlador do poste 001" },
+  "deviceCategory": { "type": "Property", "value": ["sensor", "actuator"] },
+  "controlledProperty": { "type": "Property", "value": ["light", "power", "electricityConsumption"] },
+  "supportedProtocol": { "type": "Property", "value": ["mqtt"] },
+  "controlledAsset": { "type": "Property", "value": ["urn:ngsi-ld:Streetlight:001"] },
+  "serialNumber": { "type": "Property", "value": "SL-CTRL-0001" },
+  "firmwareVersion": { "type": "Property", "value": "1.0.0" },
+  "deviceState": { "type": "Property", "value": "ok" },
+  "rssi": { "type": "Property", "value": -67, "unitCode": "DBM" },
+  "dateLastValueReported": {
+    "type": "Property",
+    "value": { "@type": "DateTime", "@value": "2026-11-19T21:30:00Z" }
+  },
+  "location": {
+    "type": "GeoProperty",
+    "value": { "type": "Point", "coordinates": [-35.1990, -5.8420] }
+  }
+}

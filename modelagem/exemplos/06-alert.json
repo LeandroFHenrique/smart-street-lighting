@@ -1,0 +1,33 @@
+{
+  "id": "urn:ngsi-ld:Alert:SL001-20261119T213000Z",
+  "type": "Alert",
+  "category": { "type": "Property", "value": "security" },
+  "subCategory": { "type": "Property", "value": "lampFailure" },
+  "severity": { "type": "Property", "value": "high" },
+  "description": {
+    "type": "Property",
+    "value": "Poste 001 ligado (powerState=on) com consumo proximo de 0 W ha mais de 30 min: provavel lampada queimada."
+  },
+  "alertSource": { "type": "Relationship", "object": "urn:ngsi-ld:Streetlight:001" },
+  "dateIssued": {
+    "type": "Property",
+    "value": { "@type": "DateTime", "@value": "2026-11-19T21:30:00Z" }
+  },
+  "validFrom": {
+    "type": "Property",
+    "value": { "@type": "DateTime", "@value": "2026-11-19T21:30:00Z" }
+  },
+  "data": {
+    "type": "Property",
+    "value": {
+      "origem": "ge-llm",
+      "periodoAnalisado": "2026-11-19T18:00:00Z/2026-11-19T21:30:00Z",
+      "evidencias": { "powerConsumptionMedio": 0.4, "current": 0.0 },
+      "recomendacao": "Enviar equipe para troca da lampada do poste 001."
+    }
+  },
+  "location": {
+    "type": "GeoProperty",
+    "value": { "type": "Point", "coordinates": [-35.1990, -5.8420] }
+  }
+}

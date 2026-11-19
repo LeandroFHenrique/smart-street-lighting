@@ -1,0 +1,21 @@
+{
+  "id": "urn:ngsi-ld:WeatherObserved:Natal",
+  "type": "WeatherObserved",
+  "name": { "type": "Property", "value": "Condicoes meteorologicas - Natal/RN" },
+  "dataProvider": { "type": "Property", "value": "INMET" },
+  "dateObserved": {
+    "type": "Property",
+    "value": { "@type": "DateTime", "@value": "2026-11-19T21:00:00Z" }
+  },
+  "location": {
+    "type": "GeoProperty",
+    "value": { "type": "Point", "coordinates": [-35.2079, -5.8370] }
+  },
+  "temperature": { "type": "Property", "value": 27.4, "unitCode": "CEL", "observedAt": "2026-11-19T21:00:00Z" },
+  "relativeHumidity": { "type": "Property", "value": 0.74, "observedAt": "2026-11-19T21:00:00Z" },
+  "precipitation": { "type": "Property", "value": 0, "unitCode": "MMT", "observedAt": "2026-11-19T21:00:00Z" },
+  "solarRadiation": { "type": "Property", "value": 0, "unitCode": "D54", "observedAt": "2026-11-19T21:00:00Z" },
+  "windSpeed": { "type": "Property", "value": 4.2, "unitCode": "MTS", "observedAt": "2026-11-19T21:00:00Z" },
+  "atmosphericPressure": { "type": "Property", "value": 1011.8, "unitCode": "A97", "observedAt": "2026-11-19T21:00:00Z" },
+  "weatherType": { "type": "Property", "value": "partlyCloudy", "observedAt": "2026-11-19T21:00:00Z" }
+}

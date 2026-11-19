@@ -1,0 +1,13 @@
+{
+  "id": "urn:ngsi-ld:StreetlightGroup:G01",
+  "type": "StreetlightGroup",
+  "name": { "type": "Property", "value": "Grupo G01 - Setor A do campus" },
+  "refStreetlightControlCabinet": { "type": "Relationship", "object": "urn:ngsi-ld:StreetlightControlCabinet:CC01" },
+  "powerState": { "type": "Property", "value": "on", "observedAt": "2026-11-19T21:30:00Z" },
+  "illuminanceLevel": { "type": "Property", "value": 0.8, "observedAt": "2026-11-19T21:30:00Z" },
+  "switchingMode": { "type": "Property", "value": ["night-ON"] },
+  "location": {
+    "type": "GeoProperty",
+    "value": { "type": "Point", "coordinates": [-35.1992, -5.8418] }
+  }
+}

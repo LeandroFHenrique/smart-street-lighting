@@ -1,0 +1,30 @@
+{
+  "id": "urn:ngsi-ld:StreetlightControlCabinet:CC01",
+  "type": "StreetlightControlCabinet",
+  "name": { "type": "Property", "value": "Armario de comando CC01 - Setor A" },
+  "refStreetlightGroup": { "type": "Relationship", "object": "urn:ngsi-ld:StreetlightGroup:G01" },
+  "workingMode": { "type": "Property", "value": "automatic" },
+  "features": { "type": "Property", "value": ["astronomicalClock", "individualControl"] },
+  "cupboardMadeOf": { "type": "Property", "value": "metal" },
+  "maximumPowerAvailable": { "type": "Property", "value": 5, "unitCode": "KWT" },
+  "totalActivePower": {
+    "type": "Property", "value": 0.24, "unitCode": "KWT",
+    "observedAt": "2026-11-19T21:30:00Z"
+  },
+  "energyConsumed": {
+    "type": "Property", "value": 128.4, "unitCode": "KWH",
+    "observedAt": "2026-11-19T21:30:00Z"
+  },
+  "intensityR": {
+    "type": "Property", "value": 1.1, "unitCode": "AMP",
+    "observedAt": "2026-11-19T21:30:00Z"
+  },
+  "voltageR": {
+    "type": "Property", "value": 220, "unitCode": "VLT",
+    "observedAt": "2026-11-19T21:30:00Z"
+  },
+  "location": {
+    "type": "GeoProperty",
+    "value": { "type": "Point", "coordinates": [-35.1995, -5.8415] }
+  }
+}
