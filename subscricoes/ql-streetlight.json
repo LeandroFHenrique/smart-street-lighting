@@ -1,0 +1,34 @@
+{
+  "id": "urn:ngsi-ld:Subscription:ql-streetlight",
+  "type": "Subscription",
+  "description": "Historico dos postes (Streetlight) para o QuantumLeap",
+  "entities": [
+    {
+      "type": "Streetlight"
+    }
+  ],
+  "notification": {
+    "attributes": [
+      "name",
+      "status",
+      "powerState",
+      "illuminanceLevel",
+      "powerConsumption",
+      "current",
+      "voltage",
+      "location",
+      "refStreetlightGroup"
+    ],
+    "format": "normalized",
+    "endpoint": {
+      "uri": "http://quantumleap:8668/v2/notify",
+      "accept": "application/json",
+      "receiverInfo": [
+        {
+          "key": "fiware-service",
+          "value": "openiot"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "urn:ngsi-ld:Subscription:ql-weatherobserved",
+  "type": "Subscription",
+  "description": "Historico do clima (WeatherObserved) para o QuantumLeap",
+  "entities": [
+    {
+      "type": "WeatherObserved"
+    }
+  ],
+  "notification": {
+    "attributes": [
+      "name",
+      "temperature",
+      "relativeHumidity",
+      "precipitation",
+      "solarRadiation",
+      "windSpeed",
+      "atmosphericPressure",
+      "weatherType",
+      "location"
+    ],
+    "format": "normalized",
+    "endpoint": {
+      "uri": "http://quantumleap:8668/v2/notify",
+      "accept": "application/json",
+      "receiverInfo": [
+        {
+          "key": "fiware-service",
+          "value": "openiot"
+        }
+      ]
+    }
+  }
+}

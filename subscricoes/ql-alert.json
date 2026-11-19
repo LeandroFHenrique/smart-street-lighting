@@ -1,0 +1,31 @@
+{
+  "id": "urn:ngsi-ld:Subscription:ql-alert",
+  "type": "Subscription",
+  "description": "Historico dos alertas da LLM (Alert) para o QuantumLeap",
+  "entities": [
+    {
+      "type": "Alert"
+    }
+  ],
+  "notification": {
+    "attributes": [
+      "category",
+      "subCategory",
+      "severity",
+      "description",
+      "alertSource",
+      "location"
+    ],
+    "format": "normalized",
+    "endpoint": {
+      "uri": "http://quantumleap:8668/v2/notify",
+      "accept": "application/json",
+      "receiverInfo": [
+        {
+          "key": "fiware-service",
+          "value": "openiot"
+        }
+      ]
+    }
+  }
+}
