@@ -13,8 +13,12 @@ Conector de dados abertos (TASK-08 e TASK-29).
    Focos do arquivo config/focos-simulados.json entram do mesmo jeito (modo simulado).
 
 Todas as escritas usam upsert, entao rodar de novo nao duplica entidades.
+
+Seguranca (TASK-13): o conector fala com o Orion-LD pelo PEP Proxy, com um token OAuth2
+do Keyrock (usuario com papel Operador). O token e renovado quando expira.
 """
 
+import base64
 import csv
 import io
 import json
@@ -22,10 +26,16 @@ import math
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
-ORION = os.getenv("ORION_URL", "http://orion-ld:1026")
+ORION = os.getenv("ORION_URL", "http://pep-proxy:1027")
+KEYROCK = os.getenv("KEYROCK_URL", "http://keyrock:3005")
+APP_ID = os.getenv("KEYROCK_APP_ID", "")
+APP_SECRET = os.getenv("KEYROCK_CLIENT_SECRET", "")
+ORION_USUARIO = os.getenv("ORION_USUARIO", "")
+ORION_SENHA = os.getenv("ORION_SENHA", "")
 TENANT = os.getenv("TENANT", "openiot")
 CONTEXTO = os.getenv("CONTEXTO", "http://ld-context/ngsi-context.jsonld")
 LAT = float(os.getenv("LAT_CAMPUS", "-5.8428"))
@@ -51,15 +61,44 @@ def http_get(url, timeout=20):
         return resp.read()
 
 
-def orion(metodo, caminho, corpo=None):
+_token = {"valor": None}
+
+
+def obter_token():
+    """Token OAuth2 (grant password) do Keyrock para o usuario do conector."""
+    if not (APP_ID and ORION_USUARIO):
+        return None
+    basic = base64.b64encode(f"{APP_ID}:{APP_SECRET}".encode()).decode()
+    corpo = urllib.parse.urlencode({"grant_type": "password", "username": ORION_USUARIO,
+                                    "password": ORION_SENHA}).encode()
+    req = urllib.request.Request(f"{KEYROCK}/oauth2/token", data=corpo, method="POST", headers={
+        "Authorization": f"Basic {basic}", "Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            token = json.loads(resp.read())["access_token"]
+            log(f"[seguranca] token obtido no Keyrock para {ORION_USUARIO}")
+            return token
+    except Exception as erro:  # noqa: BLE001
+        log(f"[seguranca] falha ao obter token no Keyrock: {erro}")
+        return None
+
+
+def orion(metodo, caminho, corpo=None, nova_tentativa=True):
+    if _token["valor"] is None:
+        _token["valor"] = obter_token()
     dados = json.dumps(corpo).encode() if corpo is not None else None
-    req = urllib.request.Request(f"{ORION}{caminho}", data=dados, method=metodo, headers={
-        "Content-Type": "application/json", "Link": LINK, "NGSILD-Tenant": TENANT})
+    cabecalhos = {"Content-Type": "application/json", "Link": LINK, "NGSILD-Tenant": TENANT}
+    if _token["valor"]:
+        cabecalhos["X-Auth-Token"] = _token["valor"]
+    req = urllib.request.Request(f"{ORION}{caminho}", data=dados, method=metodo, headers=cabecalhos)
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             texto = resp.read().decode() or "{}"
             return resp.status, json.loads(texto) if texto.strip().startswith(("{", "[")) else {}
     except urllib.error.HTTPError as erro:
+        if erro.code == 401 and nova_tentativa:  # token expirado: renova e tenta de novo
+            _token["valor"] = obter_token()
+            return orion(metodo, caminho, corpo, nova_tentativa=False)
         return erro.code, erro.read().decode()
 
 

@@ -9,7 +9,8 @@
 # Uso (na pasta do projeto):
 #   powershell -ExecutionPolicy Bypass -File .\carga\carga-inicial.ps1
 
-$orion    = 'http://localhost:1026/ngsi-ld/v1'
+. (Join-Path $PSScriptRoot '..\seguranca\orion-auth.ps1')   # TASK-13: acesso pelo PEP Proxy com token
+$orion    = "$OrionBase"
 $tenant   = 'openiot'
 $linkFile = Join-Path $env:TEMP 'link.txt'
 'Link: <http://ld-context/ngsi-context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"' |
@@ -18,7 +19,7 @@ $linkFile = Join-Path $env:TEMP 'link.txt'
 $dados = Join-Path $PSScriptRoot 'entidades-iniciais.json'
 
 # 1) Upsert em lote
-$saida  = @(curl.exe -s -w "`n%{http_code}" -X POST "$orion/entityOperations/upsert" `
+$saida  = @(curl.exe -s -H "@$AuthFile" -w "`n%{http_code}" -X POST "$orion/entityOperations/upsert" `
             -H 'Content-Type: application/json' -H "@$linkFile" -H "NGSILD-Tenant: $tenant" `
             --data-binary "@$dados")
 $codigo = $saida[-1]
@@ -46,7 +47,7 @@ switch ($codigo) {
 
 # 2) Conferencia por tipo
 function Contar([string]$consulta) {
-    $json = (curl.exe -s "$orion/entities?$consulta&limit=100" -H "@$linkFile" -H "NGSILD-Tenant: $tenant") -join ''
+    $json = (curl.exe -s -H "@$AuthFile" "$orion/entities?$consulta&limit=100" -H "@$linkFile" -H "NGSILD-Tenant: $tenant") -join ''
     $lista = $json | ConvertFrom-Json
     return @($lista).Count
 }

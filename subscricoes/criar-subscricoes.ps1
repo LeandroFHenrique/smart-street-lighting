@@ -9,7 +9,8 @@
 # Uso (na pasta do projeto):
 #   powershell -ExecutionPolicy Bypass -File .\subscricoes\criar-subscricoes.ps1
 
-$orion    = 'http://localhost:1026/ngsi-ld/v1'
+. (Join-Path $PSScriptRoot '..\seguranca\orion-auth.ps1')   # TASK-13: acesso pelo PEP Proxy com token
+$orion    = "$OrionBase"
 $tenant   = 'openiot'
 $linkFile = Join-Path $env:TEMP 'link.txt'
 'Link: <http://ld-context/ngsi-context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"' |
@@ -19,9 +20,9 @@ $falhas = 0
 foreach ($f in (Get-ChildItem -Path $PSScriptRoot -Filter 'ql-*.json' | Sort-Object Name)) {
     $id = (Get-Content -Path $f.FullName -Raw | ConvertFrom-Json).id
 
-    curl.exe -s -o NUL -X DELETE "$orion/subscriptions/$id" -H "NGSILD-Tenant: $tenant" | Out-Null
+    curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$orion/subscriptions/$id" -H "NGSILD-Tenant: $tenant" | Out-Null
 
-    $saida  = @(curl.exe -s -w "`n%{http_code}" -X POST "$orion/subscriptions" `
+    $saida  = @(curl.exe -s -H "@$AuthFile" -w "`n%{http_code}" -X POST "$orion/subscriptions" `
                 -H 'Content-Type: application/json' -H "@$linkFile" -H "NGSILD-Tenant: $tenant" `
                 --data-binary "@$($f.FullName)")
     $codigo = $saida[-1]
@@ -36,7 +37,7 @@ foreach ($f in (Get-ChildItem -Path $PSScriptRoot -Filter 'ql-*.json' | Sort-Obj
 }
 
 # Lista as subscricoes existentes no tenant
-$json  = (curl.exe -s "$orion/subscriptions" -H "@$linkFile" -H "NGSILD-Tenant: $tenant") -join ''
+$json  = (curl.exe -s -H "@$AuthFile" "$orion/subscriptions" -H "@$linkFile" -H "NGSILD-Tenant: $tenant") -join ''
 $lista = $json | ConvertFrom-Json
 $lista = @($lista)
 Write-Host ''

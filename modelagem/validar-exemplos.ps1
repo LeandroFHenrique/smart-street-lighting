@@ -9,7 +9,8 @@
 
 param([switch]$Limpar)
 
-$orion    = 'http://localhost:1026/ngsi-ld/v1/entities'
+. (Join-Path $PSScriptRoot '..\seguranca\orion-auth.ps1')   # TASK-13: acesso pelo PEP Proxy com token
+$orion    = "$OrionBase/entities"
 $linkFile = Join-Path $env:TEMP 'link.txt'
 'Link: <http://ld-context/ngsi-context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"' |
     Set-Content -Path $linkFile -Encoding ascii
@@ -24,9 +25,9 @@ foreach ($f in $arquivos) {
     $ids += $id
 
     # Remove versao anterior para o script poder ser executado varias vezes
-    curl.exe -s -o NUL -X DELETE "$orion/$id" | Out-Null
+    curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$orion/$id" | Out-Null
 
-    $saida  = curl.exe -s -w "`n%{http_code}" -X POST $orion `
+    $saida  = curl.exe -s -H "@$AuthFile" -w "`n%{http_code}" -X POST $orion `
                 -H 'Content-Type: application/json' -H "@$linkFile" `
                 --data-binary "@$($f.FullName)"
     $linhas = @($saida)
@@ -39,7 +40,7 @@ foreach ($f in $arquivos) {
         continue
     }
 
-    $semContexto = (curl.exe -s "$orion/$id") -join ''
+    $semContexto = (curl.exe -s -H "@$AuthFile" "$orion/$id") -join ''
     $foraDoModelo = [regex]::Matches($semContexto, 'default-context/([^"]+)') |
                     ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 
@@ -52,7 +53,7 @@ foreach ($f in $arquivos) {
 }
 
 if ($Limpar) {
-    foreach ($id in $ids) { curl.exe -s -o NUL -X DELETE "$orion/$id" | Out-Null }
+    foreach ($id in $ids) { curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$orion/$id" | Out-Null }
     Write-Host 'Entidades de exemplo removidas.'
 }
 

@@ -12,8 +12,6 @@ services:
     depends_on:
       mongo-db:
         condition: service_healthy
-    ports:
-      - "${ORION_HOST_PORT}:1026"
     command: -dbhost mongo-db -logLevel DEBUG
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:1026/version || exit 1"]
@@ -192,12 +190,19 @@ services:
     container_name: fiware-conector
     restart: unless-stopped
     depends_on:
+      pep-proxy:
+        condition: service_healthy
       orion-ld:
         condition: service_healthy
       ld-context:
         condition: service_healthy
     environment:
-      - ORION_URL=http://orion-ld:1026
+      - ORION_URL=http://pep-proxy:1027
+      - KEYROCK_URL=http://keyrock:3005
+      - KEYROCK_APP_ID=${KEYROCK_APP_ID}
+      - KEYROCK_CLIENT_SECRET=${KEYROCK_CLIENT_SECRET}
+      - ORION_USUARIO=operador@ssl.local
+      - ORION_SENHA=${KEYROCK_USERS_PASS}
       - TENANT=openiot
       - CONTEXTO=http://ld-context/ngsi-context.jsonld
       - INMET_ESTACAO=A304

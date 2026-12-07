@@ -24,15 +24,16 @@ foreach ($f in @($atual.focos)) { if ($f) { [void]$focos.Add($f) } }
 if ($Limpar) {
     $focos.Clear()
     # Remove do Orion-LD os alertas de focos simulados ja publicados
+    . (Join-Path $PSScriptRoot '..\seguranca\orion-auth.ps1')   # TASK-13: acesso pelo PEP Proxy com token
     $linkFile = Join-Path $env:TEMP 'link.txt'
     'Link: <http://ld-context/ngsi-context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"' |
         Set-Content -Path $linkFile -Encoding ascii
     $q    = 'dataProvider%3D%3D%22INPE%20-%20Programa%20Queimadas%20(simulado)%22'
-    $json = (curl.exe -s "http://localhost:1026/ngsi-ld/v1/entities?type=Alert&q=$q&attrs=dataProvider&limit=100" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join ''
+    $json = (curl.exe -s -H "@$AuthFile" "$OrionBase/entities?type=Alert&q=$q&attrs=dataProvider&limit=100" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join ''
     $removidos = 0
     foreach ($a in @($json | ConvertFrom-Json)) {
         if ($a.id) {
-            curl.exe -s -o NUL -X DELETE "http://localhost:1026/ngsi-ld/v1/entities/$($a.id)" -H 'NGSILD-Tenant: openiot' | Out-Null
+            curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$OrionBase/entities/$($a.id)" -H 'NGSILD-Tenant: openiot' | Out-Null
             $removidos++
         }
     }

@@ -11,10 +11,18 @@ param(
 )
 
 $apikey   = 'ssl2026'
-$orion    = 'http://localhost:1026/ngsi-ld/v1/entities'
+. (Join-Path $PSScriptRoot '..\seguranca\orion-auth.ps1')   # TASK-13: acesso pelo PEP Proxy com token
+$orion    = "$OrionBase/entities"
 $linkFile = Join-Path $env:TEMP 'link.txt'
 'Link: <http://ld-context/ngsi-context.jsonld>; rel="http://www.w3.org/ns/json-ld#context"; type="application/ld+json"' |
     Set-Content -Path $linkFile -Encoding ascii
+
+# O simulador publica a cada 15 s e sobrescreveria os valores do teste: pausa durante o teste
+$simuladorAtivo = (docker ps --filter "name=fiware-simulador" --format "{{.Names}}") -eq "fiware-simulador"
+if ($simuladorAtivo) {
+    docker stop fiware-simulador | Out-Null
+    Write-Host "(simulador pausado durante o teste)"
+}
 
 function Publicar([string]$deviceId, [string]$json) {
     $topico = "/json/$apikey/$deviceId/attrs"
@@ -35,7 +43,7 @@ Publicar "sl$Poste-amb" '{"t":28.4,"h":0.68,"co":0.4,"pm25":14,"pm10":22,"q":"go
 Start-Sleep -Seconds 3
 
 $falhas = 0
-$entPoste = (curl.exe -s "$orion/urn:ngsi-ld:Streetlight:$Poste" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join '' | ConvertFrom-Json
+$entPoste = (curl.exe -s -H "@$AuthFile" "$orion/urn:ngsi-ld:Streetlight:$Poste" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join '' | ConvertFrom-Json
 if ($entPoste.powerState.value -eq $esperado) {
     Write-Host ("[OK] Poste {0}: powerState={1}, consumo={2} W (observedAt {3})" -f $Poste, $entPoste.powerState.value, $entPoste.powerConsumption.value, $entPoste.powerState.observedAt) -ForegroundColor Green
 } else {
@@ -43,7 +51,7 @@ if ($entPoste.powerState.value -eq $esperado) {
     Write-Host ("[FALHA] Poste {0}: powerState={1} (esperado {2})" -f $Poste, $entPoste.powerState.value, $esperado) -ForegroundColor Red
 }
 
-$entAmb = (curl.exe -s "$orion/urn:ngsi-ld:AirQualityObserved:SL-$Poste" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join '' | ConvertFrom-Json
+$entAmb = (curl.exe -s -H "@$AuthFile" "$orion/urn:ngsi-ld:AirQualityObserved:SL-$Poste" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join '' | ConvertFrom-Json
 if ($entAmb.temperature.value -eq 28.4) {
     Write-Host ("[OK] Sensor ambiental {0}: temperatura={1} C, PM2.5={2}" -f $Poste, $entAmb.temperature.value, $entAmb.pm25.value) -ForegroundColor Green
 } else {
@@ -53,11 +61,16 @@ if ($entAmb.temperature.value -eq 28.4) {
 
 # Atributos fora dos modelos (expandidos para o contexto padrao) indicam mapeamento errado
 foreach ($id in "urn:ngsi-ld:Streetlight:$Poste", "urn:ngsi-ld:AirQualityObserved:SL-$Poste") {
-    $bruto = (curl.exe -s "$orion/$id" -H 'NGSILD-Tenant: openiot') -join ''
+    $bruto = (curl.exe -s -H "@$AuthFile" "$orion/$id" -H 'NGSILD-Tenant: openiot') -join ''
     $fora  = [regex]::Matches($bruto, 'default-context/([^"]+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
     if ($fora) {
         Write-Host ("[ATENCAO] {0} tem atributos fora do modelo: {1}" -f $id, ($fora -join ', ')) -ForegroundColor Yellow
     }
+}
+
+if ($simuladorAtivo) {
+    docker start fiware-simulador | Out-Null
+    Write-Host "(simulador retomado)"
 }
 
 Write-Host ''

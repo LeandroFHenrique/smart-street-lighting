@@ -13,7 +13,8 @@
 #   powershell -ExecutionPolicy Bypass -File .\iot\provisionar-iot-agent.ps1
 
 $iota   = 'http://localhost:4041/iot'
-$orion  = 'http://localhost:1026/ngsi-ld/v1/entities'
+. (Join-Path $PSScriptRoot '..\seguranca\orion-auth.ps1')   # TASK-13: acesso pelo PEP Proxy com token
+$orion  = "$OrionBase/entities"
 $crate  = 'http://localhost:4200/_sql'
 $hdrS   = 'fiware-service: openiot'
 $hdrP   = 'fiware-servicepath: /'
@@ -62,7 +63,7 @@ $fantasmas = 0
 foreach ($tipo in 'Streetlight', 'AirQualityObserved') {
     foreach ($d in $lista) {
         $id = "urn:ngsi-ld:${tipo}:$($d.device_id)"
-        $c = curl.exe -s -o NUL -w '%{http_code}' -X DELETE "$orion/$id" -H 'NGSILD-Tenant: openiot'
+        $c = curl.exe -s -H "@$AuthFile" -o NUL -w '%{http_code}' -X DELETE "$orion/$id" -H 'NGSILD-Tenant: openiot'
         if ($c -eq '204') { $fantasmas++ }
     }
 }
