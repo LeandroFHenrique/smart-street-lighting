@@ -162,6 +162,29 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 
+  # -----------------------------------------------
+  # DISPOSITIVOS SIMULADOS (TASK-06 e TASK-28)
+  # -----------------------------------------------
+  # Simulador dos 10 postes e 10 sensores ambientais (publica no Mosquitto)
+  simulador:
+    build: ./simulador
+    image: smart-street-lighting/simulador:1.0
+    container_name: fiware-simulador
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_started
+      iot-agent:
+        condition: service_healthy
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - APIKEY=ssl2026
+      - INTERVALO=${SIM_INTERVALO}
+      - NUM_POSTES=10
+    volumes:
+      - ./simulador/config:/app/config
+
 volumes:
   mongo-data:
   cratedata:
