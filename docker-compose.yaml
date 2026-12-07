@@ -185,6 +185,29 @@ services:
     volumes:
       - ./simulador/config:/app/config
 
+  # Conector de dados abertos: clima do INMET e focos de calor do INPE (TASK-08 e TASK-29)
+  conector:
+    build: ./conector
+    image: smart-street-lighting/conector:1.0
+    container_name: fiware-conector
+    restart: unless-stopped
+    depends_on:
+      orion-ld:
+        condition: service_healthy
+      ld-context:
+        condition: service_healthy
+    environment:
+      - ORION_URL=http://orion-ld:1026
+      - TENANT=openiot
+      - CONTEXTO=http://ld-context/ngsi-context.jsonld
+      - INMET_ESTACAO=A304
+      - INMET_TOKEN=${INMET_TOKEN}
+      - INTERVALO_CLIMA=${CONECTOR_INTERVALO_CLIMA}
+      - INTERVALO_FOCOS=${CONECTOR_INTERVALO_FOCOS}
+      - RAIO_KM=${CONECTOR_RAIO_KM}
+    volumes:
+      - ./conector/config:/app/config
+
 volumes:
   mongo-data:
   cratedata:

@@ -202,7 +202,7 @@ Obrigatórios no schema: `id`, `type`, `dateObserved`, `location`.
 
 Obrigatórios no schema: `id`, `type`, `alertSource`, `category`, `dateIssued`.
 
-Alertas de incêndio (TASK-29 e TASK-30) usam valores oficiais: `category` = `naturalDisaster` e `subCategory` = `forestFire`, `fireRisk`, `buildingFire` ou `highTemperature`. Um foco do INPE é registrado com `dataProvider` = `INPE` e `alertSource` apontando para o próprio foco; um alerta dos sensores aponta para o AirQualityObserved do poste.
+Alertas de incêndio (TASK-29 e TASK-30) usam valores oficiais: `category` = `naturalDisaster` e `subCategory` = `forestFire`, `fireRisk`, `buildingFire` ou `highTemperature`. Um foco do INPE é registrado com `dataProvider` = `INPE - Programa Queimadas` (ou `... (simulado)` no modo de demonstração), `location` no ponto do foco e `alertSource` apontando para o poste mais próximo; a distância fica em `data`. Um alerta dos sensores aponta para o AirQualityObserved do poste.
 
 ### 4.7 AirQualityObserved
 
