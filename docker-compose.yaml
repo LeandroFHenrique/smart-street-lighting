@@ -208,9 +208,93 @@ services:
     volumes:
       - ./conector/config:/app/config
 
+  # -----------------------------------------------
+  # CAMADA DE SEGURANCA (TASK-11 e TASK-12)
+  # -----------------------------------------------
+  # Banco de dados do Keyrock
+  mysql-db:
+    image: mysql:8.0.40
+    container_name: db-mysql
+    hostname: mysql-db
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Gerenciador de identidade: Keyrock (usuarios, papeis, permissoes e tokens OAuth2)
+  keyrock:
+    image: fiware/idm:8.4.0
+    container_name: fiware-keyrock
+    hostname: keyrock
+    restart: unless-stopped
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    ports:
+      - "${KEYROCK_HOST_PORT}:3005"
+    environment:
+      - IDM_DB_HOST=mysql-db
+      - IDM_DB_USER=root
+      - IDM_DB_PASS=${MYSQL_ROOT_PASSWORD}
+      - IDM_HOST=http://localhost:${KEYROCK_HOST_PORT}
+      - IDM_PORT=3005
+      - IDM_HTTPS_ENABLED=false
+      - IDM_ADMIN_USER=admin
+      - IDM_ADMIN_EMAIL=${KEYROCK_ADMIN_EMAIL}
+      - IDM_ADMIN_PASS=${KEYROCK_ADMIN_PASS}
+      - IDM_CSP_FORM_ACTION=*
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3005/version', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # PEP Proxy (Wilma): so deixa passar para o Orion-LD quem tem token e permissao no Keyrock
+  pep-proxy:
+    image: fiware/pep-proxy:8.4.0
+    container_name: fiware-pep-proxy
+    hostname: pep-proxy
+    restart: unless-stopped
+    depends_on:
+      keyrock:
+        condition: service_healthy
+      orion-ld:
+        condition: service_healthy
+    ports:
+      - "${PEP_HOST_PORT}:1027"
+    environment:
+      - PEP_PROXY_APP_HOST=orion-ld
+      - PEP_PROXY_APP_PORT=1026
+      - PEP_PROXY_PORT=1027
+      - PEP_PROXY_IDM_HOST=keyrock
+      - PEP_PROXY_IDM_PORT=3005
+      - PEP_PROXY_IDM_SSL_ENABLED=false
+      - PEP_PROXY_HTTPS_ENABLED=false
+      - PEP_PROXY_APP_ID=${KEYROCK_APP_ID}
+      - PEP_PROXY_USERNAME=${PEP_PROXY_USERNAME}
+      - PEP_PASSWORD=${PEP_PROXY_PASSWORD}
+      - PEP_PROXY_AUTH_ENABLED=true
+      - PEP_PROXY_PDP=idm
+      - PEP_PROXY_PUBLIC_PATHS=/version
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:1027/version', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
 volumes:
   mongo-data:
   cratedata:
+  mysql-data:
 
 networks:
   default:
