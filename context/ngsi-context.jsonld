@@ -1,8 +1,9 @@
 {
   "@context": [
     "http://ld-context/device.jsonld",
+    "http://ld-context/environment.jsonld",
     "http://ld-context/weather.jsonld",
-    "http://ld-context/alert.jsonld",
-    "http://ld-context/streetlighting.jsonld"
+    "http://ld-context/streetlighting.jsonld",
+    "http://ld-context/alert.jsonld"
   ]
 }
