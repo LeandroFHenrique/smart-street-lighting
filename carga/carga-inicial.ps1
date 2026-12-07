@@ -1,4 +1,5 @@
-# Carga inicial (TASK-04): 10 Streetlight, 10 Device, 2 StreetlightGroup e 2 StreetlightControlCabinet.
+# Carga inicial (TASK-04 e TASK-27): 10 Streetlight, 10 Device, 10 AirQualityObserved,
+# 2 StreetlightGroup e 2 StreetlightControlCabinet.
 # Usa "upsert" em lote: se a entidade nao existe, cria; se existe, atualiza.
 # Por isso o script pode ser executado varias vezes sem duplicar dados.
 #
@@ -25,6 +26,17 @@ $codigo = $saida[-1]
 switch ($codigo) {
     '201'   { Write-Host '[OK] Upsert: entidades criadas (HTTP 201)' -ForegroundColor Green }
     '204'   { Write-Host '[OK] Upsert: entidades ja existiam e foram atualizadas (HTTP 204)' -ForegroundColor Green }
+    '207'   {
+        # Lote misto (algumas criadas, outras atualizadas): so e falha se houver erros
+        $resp = ($saida[0..($saida.Count - 2)] -join '') | ConvertFrom-Json
+        if (@($resp.errors).Count -eq 0) {
+            Write-Host ("[OK] Upsert: {0} entidades criadas ou atualizadas (HTTP 207, sem erros)" -f @($resp.success).Count) -ForegroundColor Green
+        } else {
+            Write-Host '[FALHA] Upsert com erros (HTTP 207):' -ForegroundColor Red
+            Write-Host ($resp.errors | ConvertTo-Json -Depth 5)
+            exit 1
+        }
+    }
     default {
         Write-Host "[FALHA] Upsert -> HTTP $codigo" -ForegroundColor Red
         if ($saida.Count -gt 1) { Write-Host ($saida[0..($saida.Count - 2)] -join "`n") }
@@ -44,6 +56,7 @@ $esperado = [ordered]@{
     'Device'                    = 10
     'StreetlightGroup'          = 2
     'StreetlightControlCabinet' = 2
+    'AirQualityObserved'        = 10
 }
 $falhas = 0
 foreach ($tipo in $esperado.Keys) {

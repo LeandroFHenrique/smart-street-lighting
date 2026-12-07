@@ -1494,5 +1494,615 @@
       "value": 220,
       "unitCode": "VLT"
     }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-001",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 001"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.2,
+          -5.842
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-001"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-002",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 002"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1997,
+          -5.842
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-002"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-003",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 003"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1994,
+          -5.842
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-003"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-004",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 004"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1991,
+          -5.842
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-004"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-005",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 005"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1988,
+          -5.842
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-005"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-006",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 006"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1985,
+          -5.8436
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-006"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-007",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 007"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1982,
+          -5.8436
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-007"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-008",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 008"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1979,
+          -5.8436
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-008"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-009",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 009"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1976,
+          -5.8436
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-009"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
+  },
+  {
+    "id": "urn:ngsi-ld:AirQualityObserved:SL-010",
+    "type": "AirQualityObserved",
+    "name": {
+      "type": "Property",
+      "value": "Sensor ambiental do poste 010"
+    },
+    "dateObserved": {
+      "type": "Property",
+      "value": {
+        "@type": "DateTime",
+        "@value": "2026-12-07T00:00:00Z"
+      }
+    },
+    "location": {
+      "type": "GeoProperty",
+      "value": {
+        "type": "Point",
+        "coordinates": [
+          -35.1973,
+          -5.8436
+        ]
+      }
+    },
+    "typeofLocation": {
+      "type": "Property",
+      "value": "outdoor"
+    },
+    "refDevice": {
+      "type": "Relationship",
+      "object": "urn:ngsi-ld:Device:SL-010"
+    },
+    "temperature": {
+      "type": "Property",
+      "value": 27,
+      "unitCode": "CEL"
+    },
+    "relativeHumidity": {
+      "type": "Property",
+      "value": 0.7
+    },
+    "co": {
+      "type": "Property",
+      "value": 0.3,
+      "unitCode": "GP"
+    },
+    "pm25": {
+      "type": "Property",
+      "value": 10,
+      "unitCode": "GQ"
+    },
+    "pm10": {
+      "type": "Property",
+      "value": 18,
+      "unitCode": "GQ"
+    },
+    "airQualityLevel": {
+      "type": "Property",
+      "value": "good"
+    }
   }
 ]

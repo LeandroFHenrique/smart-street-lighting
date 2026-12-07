@@ -61,7 +61,7 @@ services:
   # -----------------------------------------------
   # Broker MQTT
   mosquitto:
-    image: eclipse-mosquitto:1.6.14 # VersÃ£o 1.6 para evitar configs complexas de autenticaÃ§Ã£o
+    image: eclipse-mosquitto:1.6.14 # VersÃƒÂ£o 1.6 para evitar configs complexas de autenticaÃƒÂ§ÃƒÂ£o
     container_name: mosquitto
     hostname: mosquitto
     restart: unless-stopped
@@ -76,6 +76,8 @@ services:
     hostname: iot-agent
     restart: unless-stopped
     depends_on:
+      ld-context:
+        condition: service_healthy
       mongo-db:
         condition: service_healthy
       orion-ld:
@@ -93,6 +95,7 @@ services:
       - IOTA_LOG_LEVEL=DEBUG
       - IOTA_TIMESTAMP=true
       - IOTA_CB_NGSI_VERSION=ld
+      - IOTA_JSON_LD_CONTEXT=http://ld-context/ngsi-context.jsonld
       - IOTA_AUTOCAST=true
       - IOTA_MONGO_URI=mongodb://mongo-db:27017/iotagent
       - IOTA_HTTP_PORT=7896
@@ -103,9 +106,9 @@ services:
       - IOTA_MQTT_PORT=1883
 
   # -----------------------------------------------
-  # CAMADA DE HISTÃ“RICO E VISUALIZAÃ‡ÃƒO
+  # CAMADA DE HISTÃƒâ€œRICO E VISUALIZAÃƒâ€¡ÃƒÆ’O
   # -----------------------------------------------
-  # Banco de Dados de SÃ©ries Temporais: CrateDB
+  # Banco de Dados de SÃƒÂ©ries Temporais: CrateDB
   cratedb:
     image: crate:4.5.1
     container_name: db-crate
@@ -124,7 +127,7 @@ services:
       retries: 5
       start_period: 30s
 
-  # ServiÃ§o para armazenamento de histÃ³rico: QuantumLeap
+  # ServiÃƒÂ§o para armazenamento de histÃƒÂ³rico: QuantumLeap
   quantumleap:
     image: orchestracities/quantumleap@sha256:6a1e10c6c2c19cb13c9e4f46263ef8be35f1034b7d0035bfd35949bc7a14742d   # 0.8.3-dev
     container_name: fiware-quantumleap
@@ -141,7 +144,7 @@ services:
       - CRATE_HOST=cratedb
       - LOGLEVEL=DEBUG
 
-  # Ferramenta de VisualizaÃ§Ã£o: Grafana
+  # Ferramenta de VisualizaÃƒÂ§ÃƒÂ£o: Grafana
   grafana:
     image: grafana/grafana:13.2.3
     container_name: fiware-grafana

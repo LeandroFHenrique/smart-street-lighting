@@ -1,0 +1,784 @@
+{
+  "devices": [
+    {
+      "device_id": "sl001",
+      "entity_name": "urn:ngsi-ld:Streetlight:001",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl001-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-001",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl002",
+      "entity_name": "urn:ngsi-ld:Streetlight:002",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl002-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-002",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl003",
+      "entity_name": "urn:ngsi-ld:Streetlight:003",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl003-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-003",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl004",
+      "entity_name": "urn:ngsi-ld:Streetlight:004",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl004-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-004",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl005",
+      "entity_name": "urn:ngsi-ld:Streetlight:005",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl005-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-005",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl006",
+      "entity_name": "urn:ngsi-ld:Streetlight:006",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl006-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-006",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl007",
+      "entity_name": "urn:ngsi-ld:Streetlight:007",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl007-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-007",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl008",
+      "entity_name": "urn:ngsi-ld:Streetlight:008",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl008-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-008",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl009",
+      "entity_name": "urn:ngsi-ld:Streetlight:009",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl009-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-009",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl010",
+      "entity_name": "urn:ngsi-ld:Streetlight:010",
+      "entity_type": "Streetlight",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "p",
+          "name": "powerState",
+          "type": "Text"
+        },
+        {
+          "object_id": "l",
+          "name": "illuminanceLevel",
+          "type": "Number"
+        },
+        {
+          "object_id": "w",
+          "name": "powerConsumption",
+          "type": "Number"
+        },
+        {
+          "object_id": "c",
+          "name": "current",
+          "type": "Number"
+        },
+        {
+          "object_id": "v",
+          "name": "voltage",
+          "type": "Number"
+        },
+        {
+          "object_id": "s",
+          "name": "status",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    },
+    {
+      "device_id": "sl010-amb",
+      "entity_name": "urn:ngsi-ld:AirQualityObserved:SL-010",
+      "entity_type": "AirQualityObserved",
+      "transport": "MQTT",
+      "attributes": [
+        {
+          "object_id": "t",
+          "name": "temperature",
+          "type": "Number"
+        },
+        {
+          "object_id": "h",
+          "name": "relativeHumidity",
+          "type": "Number"
+        },
+        {
+          "object_id": "co",
+          "name": "co",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm25",
+          "name": "pm25",
+          "type": "Number"
+        },
+        {
+          "object_id": "pm10",
+          "name": "pm10",
+          "type": "Number"
+        },
+        {
+          "object_id": "q",
+          "name": "airQualityLevel",
+          "type": "Text"
+        }
+      ],
+      "apikey": "ssl2026"
+    }
+  ]
+}
