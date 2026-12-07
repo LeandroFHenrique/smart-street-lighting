@@ -1,0 +1,12 @@
+# Carrega automaticamente os dashboards da pasta grafana/dashboards (TASK-19/20).
+apiVersion: 1
+
+providers:
+  - name: smart-street-lighting
+    folder: Smart Street Lighting
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

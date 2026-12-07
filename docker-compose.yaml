@@ -61,7 +61,7 @@ services:
   # -----------------------------------------------
   # Broker MQTT
   mosquitto:
-    image: eclipse-mosquitto:1.6.14 # Versão 1.6 para evitar configs complexas de autenticação
+    image: eclipse-mosquitto:1.6.14 # VersÃ£o 1.6 para evitar configs complexas de autenticaÃ§Ã£o
     container_name: mosquitto
     hostname: mosquitto
     restart: unless-stopped
@@ -103,9 +103,9 @@ services:
       - IOTA_MQTT_PORT=1883
 
   # -----------------------------------------------
-  # CAMADA DE HISTÓRICO E VISUALIZAÇÃO
+  # CAMADA DE HISTÃ“RICO E VISUALIZAÃ‡ÃƒO
   # -----------------------------------------------
-  # Banco de Dados de Séries Temporais: CrateDB
+  # Banco de Dados de SÃ©ries Temporais: CrateDB
   cratedb:
     image: crate:4.5.1
     container_name: db-crate
@@ -124,7 +124,7 @@ services:
       retries: 5
       start_period: 30s
 
-  # Serviço para armazenamento de histórico: QuantumLeap
+  # ServiÃ§o para armazenamento de histÃ³rico: QuantumLeap
   quantumleap:
     image: orchestracities/quantumleap@sha256:6a1e10c6c2c19cb13c9e4f46263ef8be35f1034b7d0035bfd35949bc7a14742d   # 0.8.3-dev
     container_name: fiware-quantumleap
@@ -141,7 +141,7 @@ services:
       - CRATE_HOST=cratedb
       - LOGLEVEL=DEBUG
 
-  # Ferramenta de Visualização: Grafana
+  # Ferramenta de VisualizaÃ§Ã£o: Grafana
   grafana:
     image: grafana/grafana:13.2.3
     container_name: fiware-grafana
@@ -153,9 +153,11 @@ services:
     ports:
       - "${GRAFANA_HOST_PORT}:3000"
     environment:
-      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-worldmap-panel
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 
 volumes:
   mongo-data:

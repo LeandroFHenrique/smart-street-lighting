@@ -1,0 +1,18 @@
+# Datasource do CrateDB, criado automaticamente quando o Grafana sobe (TASK-19).
+# O CrateDB fala o protocolo do PostgreSQL na porta 5432 (dentro da rede Docker).
+apiVersion: 1
+
+datasources:
+  - name: CrateDB
+    uid: cratedb
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: cratedb:5432
+    user: crate
+    isDefault: true
+    editable: true
+    jsonData:
+      database: doc
+      sslmode: disable
+      postgresVersion: 1000
+      timescaledb: false

@@ -1,0 +1,258 @@
+{
+  "title": "Iluminacao Publica - Campus UFRN",
+  "uid": "iluminacao-ufrn",
+  "tags": [
+    "smart-street-lighting",
+    "fiware"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "geomap",
+      "title": "Postes no campus da UFRN",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 18,
+        "w": 15,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT t.entity_id AS poste,\n       latitude(t.location_centroid)  AS latitude,\n       longitude(t.location_centroid) AS longitude,\n       t.powerstate AS \"powerState\",\n       t.status AS \"status\",\n       t.illuminancelevel AS \"illuminanceLevel\",\n       t.powerconsumption AS \"powerConsumption (W)\"\nFROM mtopeniot.etstreetlight t\nJOIN (\n  SELECT entity_id, max(time_index) AS ultimo\n  FROM mtopeniot.etstreetlight\n  GROUP BY entity_id\n) u ON t.entity_id = u.entity_id AND t.time_index = u.ultimo\nORDER BY t.entity_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": -5.8428,
+          "lon": -35.1987,
+          "zoom": 17,
+          "allLayers": true
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "osm-standard",
+          "name": "OpenStreetMap",
+          "config": {}
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Postes",
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 9
+                },
+                "color": {
+                  "fixed": "yellow"
+                },
+                "opacity": 0.9,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Situacao atual dos postes",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 9,
+        "x": 15,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT sum(CASE WHEN t.powerstate = 'on'  THEN 1 ELSE 0 END) AS \"Ligados\",\n       sum(CASE WHEN t.powerstate = 'off' THEN 1 ELSE 0 END) AS \"Desligados\",\n       sum(CASE WHEN t.status <> 'ok'     THEN 1 ELSE 0 END) AS \"Em falha\"\nFROM mtopeniot.etstreetlight t\nJOIN (\n  SELECT entity_id, max(time_index) AS ultimo\n  FROM mtopeniot.etstreetlight\n  GROUP BY entity_id\n) u ON t.entity_id = u.entity_id AND t.time_index = u.ultimo"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ligados"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Desligados"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Em falha"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Estado mais recente de cada poste",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 9,
+        "x": 15,
+        "y": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT t.entity_id AS \"Poste\",\n       t.refstreetlightgroup AS \"Grupo\",\n       t.powerstate AS \"powerState\",\n       t.status AS \"status\",\n       t.illuminancelevel AS \"illuminanceLevel\",\n       t.powerconsumption AS \"Consumo (W)\",\n       t.\"current\" AS \"Corrente (A)\",\n       t.time_index AS \"Atualizado em\"\nFROM mtopeniot.etstreetlight t\nJOIN (\n  SELECT entity_id, max(time_index) AS ultimo\n  FROM mtopeniot.etstreetlight\n  GROUP BY entity_id\n) u ON t.entity_id = u.entity_id AND t.time_index = u.ultimo\nORDER BY t.entity_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Atualizado em"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}
