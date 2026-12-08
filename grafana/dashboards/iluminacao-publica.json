@@ -15,15 +15,15 @@
   "panels": [
     {
       "id": 1,
-      "type": "geomap",
-      "title": "Postes no campus da UFRN",
+      "type": "stat",
+      "title": "Postes",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "cratedb"
       },
       "gridPos": {
-        "h": 18,
-        "w": 15,
+        "h": 4,
+        "w": 8,
         "x": 0,
         "y": 0
       },
@@ -37,116 +37,21 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT t.entity_id AS poste,\n       latitude(t.location_centroid)  AS latitude,\n       longitude(t.location_centroid) AS longitude,\n       t.powerstate AS \"powerState\",\n       t.status AS \"status\",\n       t.illuminancelevel AS \"illuminanceLevel\",\n       t.powerconsumption AS \"powerConsumption (W)\"\nFROM mtopeniot.etstreetlight t\nJOIN (\n  SELECT entity_id, max(time_index) AS ultimo\n  FROM mtopeniot.etstreetlight\n  GROUP BY entity_id\n) u ON t.entity_id = u.entity_id AND t.time_index = u.ultimo\nORDER BY t.entity_id"
+          "rawSql": "SELECT sum(CASE WHEN s.situacao = 1 THEN 1 ELSE 0 END) AS \"Acesos\",\n       sum(CASE WHEN s.situacao = 0 THEN 1 ELSE 0 END) AS \"Apagados\",\n       sum(CASE WHEN s.situacao >= 2 THEN 1 ELSE 0 END) AS \"Com falha\"\nFROM (SELECT CASE WHEN CAST(t.time_index AS BIGINT) < CAST(CURRENT_TIMESTAMP AS BIGINT) - 120000 THEN 3\n            WHEN (t.powerstate = 'on' AND t.powerconsumption < 5) OR t.\"current\" > 0.7 THEN 2\n            WHEN t.powerstate = 'on' THEN 1 ELSE 0 END AS situacao FROM mtopeniot.etstreetlight t\nJOIN (SELECT entity_id, max(time_index) AS ultimo FROM mtopeniot.etstreetlight GROUP BY entity_id) u\n  ON t.entity_id = u.entity_id AND t.time_index = u.ultimo) s"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "fixed",
-            "fixedColor": "yellow"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "view": {
-          "id": "coords",
-          "lat": -5.83783,
-          "lon": -35.2001,
-          "zoom": 16,
-          "allLayers": true
-        },
-        "controls": {
-          "showZoom": true,
-          "mouseWheelZoom": true,
-          "showAttribution": true
-        },
-        "basemap": {
-          "type": "osm-standard",
-          "name": "OpenStreetMap",
-          "config": {}
-        },
-        "layers": [
-          {
-            "type": "markers",
-            "name": "Postes",
-            "tooltip": true,
-            "location": {
-              "mode": "coords",
-              "latitude": "latitude",
-              "longitude": "longitude"
-            },
-            "config": {
-              "showLegend": false,
-              "style": {
-                "size": {
-                  "fixed": 9
-                },
-                "color": {
-                  "fixed": "yellow"
-                },
-                "opacity": 0.9,
-                "symbol": {
-                  "mode": "fixed",
-                  "fixed": "img/icons/marker/circle.svg"
-                }
-              }
-            }
-          }
-        ],
-        "tooltip": {
-          "mode": "details"
-        }
-      }
-    },
-    {
-      "id": 2,
-      "type": "stat",
-      "title": "Situacao atual dos postes",
-      "datasource": {
-        "type": "grafana-postgresql-datasource",
-        "uid": "cratedb"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 9,
-        "x": 15,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "cratedb"
-          },
-          "editorMode": "code",
-          "format": "table",
-          "rawQuery": true,
-          "rawSql": "SELECT sum(CASE WHEN t.powerstate = 'on'  THEN 1 ELSE 0 END) AS \"Ligados\",\n       sum(CASE WHEN t.powerstate = 'off' THEN 1 ELSE 0 END) AS \"Desligados\",\n       sum(CASE WHEN t.status <> 'ok'     THEN 1 ELSE 0 END) AS \"Em falha\"\nFROM mtopeniot.etstreetlight t\nJOIN (\n  SELECT entity_id, max(time_index) AS ultimo\n  FROM mtopeniot.etstreetlight\n  GROUP BY entity_id\n) u ON t.entity_id = u.entity_id AND t.time_index = u.ultimo"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
+            "fixedColor": "text"
           }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Ligados"
+              "options": "Acesos"
             },
             "properties": [
               {
@@ -161,14 +66,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Desligados"
+              "options": "Apagados"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#8e8e8e"
                 }
               }
             ]
@@ -176,7 +81,93 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Em falha"
+              "options": "Com falha"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Alertas",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS \"Alertas ativos\",\n       sum(CASE WHEN a.subcategory IN ('fireRisk', 'forestFire', 'buildingFire') THEN 1 ELSE 0 END) AS \"Incendio\"\nFROM mtopeniot.etalert a\nJOIN (SELECT entity_id, max(time_index) AS ultimo FROM mtopeniot.etalert GROUP BY entity_id) u\n  ON a.entity_id = u.entity_id AND a.time_index = u.ultimo\nWHERE a.validto > CURRENT_TIMESTAMP"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Alertas ativos"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Incendio"
             },
             "properties": [
               {
@@ -195,29 +186,33 @@
         "graphMode": "none",
         "justifyMode": "center",
         "textMode": "value_and_name",
-        "orientation": "horizontal",
+        "orientation": "vertical",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
         }
       }
     },
     {
       "id": 3,
-      "type": "table",
-      "title": "Estado mais recente de cada poste",
+      "type": "stat",
+      "title": "Clima agora (dados abertos)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "cratedb"
       },
       "gridPos": {
-        "h": 12,
-        "w": 9,
-        "x": 15,
-        "y": 6
+        "h": 4,
+        "w": 10,
+        "x": 14,
+        "y": 0
       },
       "targets": [
         {
@@ -229,21 +224,401 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT t.entity_id AS \"Poste\",\n       t.refstreetlightgroup AS \"Grupo\",\n       t.powerstate AS \"powerState\",\n       t.status AS \"status\",\n       t.illuminancelevel AS \"illuminanceLevel\",\n       t.powerconsumption AS \"Consumo (W)\",\n       t.\"current\" AS \"Corrente (A)\",\n       t.time_index AS \"Atualizado em\"\nFROM mtopeniot.etstreetlight t\nJOIN (\n  SELECT entity_id, max(time_index) AS ultimo\n  FROM mtopeniot.etstreetlight\n  GROUP BY entity_id\n) u ON t.entity_id = u.entity_id AND t.time_index = u.ultimo\nORDER BY t.entity_id"
+          "rawSql": "SELECT temperature AS \"Temperatura (C)\", relativehumidity * 100 AS \"Umidade (%)\", solarradiation AS \"Radiacao (W/m2)\"\nFROM mtopeniot.etweatherobserved ORDER BY time_index DESC LIMIT 1"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Atualizado em"
+              "options": "Temperatura (C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Umidade (%)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Radiacao (W/m2)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {
+          "titleSize": 14,
+          "valueSize": 30
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "geomap",
+      "title": "Postes no campus da UFRN  (cinza = apagado, amarelo = aceso, laranja = falha, roxo = offline, circulo vermelho = alerta ativo)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 14,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT replace(t.entity_id, 'urn:ngsi-ld:Streetlight:', 'Poste ') AS poste,\n       latitude(t.location_centroid) AS latitude, longitude(t.location_centroid) AS longitude,\n       CASE WHEN CAST(t.time_index AS BIGINT) < CAST(CURRENT_TIMESTAMP AS BIGINT) - 120000 THEN 3\n            WHEN (t.powerstate = 'on' AND t.powerconsumption < 5) OR t.\"current\" > 0.7 THEN 2\n            WHEN t.powerstate = 'on' THEN 1 ELSE 0 END AS situacao,\n       t.powerstate AS \"estado\", t.illuminancelevel AS \"nivel de luz\",\n       t.powerconsumption AS \"consumo (W)\", t.\"current\" AS \"corrente (A)\"\nFROM mtopeniot.etstreetlight t\nJOIN (SELECT entity_id, max(time_index) AS ultimo FROM mtopeniot.etstreetlight GROUP BY entity_id) u\n  ON t.entity_id = u.entity_id AND t.time_index = u.ultimo\nORDER BY 1"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.subcategory AS alerta, a.severity AS severidade, a.description AS descricao,\n       latitude(a.location_centroid) AS latitude, longitude(a.location_centroid) AS longitude\nFROM mtopeniot.etalert a\nJOIN (SELECT entity_id, max(time_index) AS ultimo FROM mtopeniot.etalert GROUP BY entity_id) u\n  ON a.entity_id = u.entity_id AND a.time_index = u.ultimo\nWHERE a.validto > CURRENT_TIMESTAMP AND a.location_centroid IS NOT NULL"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "purple",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "situacao"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Apagado",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Aceso",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "Falha",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "Offline",
+                        "color": "purple",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": -5.83783,
+          "lon": -35.2001,
+          "zoom": 16
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "osm-standard",
+          "name": "OpenStreetMap",
+          "config": {}
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Postes",
+            "tooltip": true,
+            "filterData": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 10
+                },
+                "color": {
+                  "field": "situacao",
+                  "fixed": "yellow"
+                },
+                "opacity": 0.95,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Alertas ativos",
+            "tooltip": true,
+            "filterData": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 26
+                },
+                "color": {
+                  "fixed": "red"
+                },
+                "opacity": 0.55,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Alertas ativos (motor de regras, LLM e INPE)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 14,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.severity AS severidade,\n       replace(replace(a.alertsource, 'urn:ngsi-ld:Streetlight:', 'Poste '), 'urn:ngsi-ld:AirQualityObserved:SL-', 'Sensor ') AS origem,\n       a.subcategory AS tipo, a.description AS descricao, a.dataprovider AS fonte, a.dateissued AS desde\nFROM mtopeniot.etalert a\nJOIN (SELECT entity_id, max(time_index) AS ultimo FROM mtopeniot.etalert GROUP BY entity_id) u\n  ON a.entity_id = u.entity_id AND a.time_index = u.ultimo\nWHERE a.validto > CURRENT_TIMESTAMP\nORDER BY CASE a.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, a.dateissued DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "severidade"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "critical": {
+                        "text": "critica",
+                        "color": "dark-red",
+                        "index": 0
+                      },
+                      "high": {
+                        "text": "alta",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "medium": {
+                        "text": "media",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "low": {
+                        "text": "baixa",
+                        "color": "blue",
+                        "index": 3
+                      },
+                      "informational": {
+                        "text": "info",
+                        "color": "text",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "origem"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 85
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tipo"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 105
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "desde"
             },
             "properties": [
               {
                 "id": "unit",
-                "value": "dateTimeAsLocal"
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.width",
+                "value": 95
               }
             ]
           }
@@ -252,6 +627,487 @@
       "options": {
         "showHeader": true,
         "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Estado de cada poste",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 14,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT replace(t.entity_id, 'urn:ngsi-ld:Streetlight:', '') AS poste,\n       replace(t.refstreetlightgroup, 'urn:ngsi-ld:StreetlightGroup:', '') AS grupo,\n       CASE WHEN CAST(t.time_index AS BIGINT) < CAST(CURRENT_TIMESTAMP AS BIGINT) - 120000 THEN 3\n            WHEN (t.powerstate = 'on' AND t.powerconsumption < 5) OR t.\"current\" > 0.7 THEN 2\n            WHEN t.powerstate = 'on' THEN 1 ELSE 0 END AS situacao,\n       t.powerconsumption AS \"consumo (W)\", t.\"current\" AS \"corrente (A)\", t.time_index AS \"atualizado em\"\nFROM mtopeniot.etstreetlight t\nJOIN (SELECT entity_id, max(time_index) AS ultimo FROM mtopeniot.etstreetlight GROUP BY entity_id) u\n  ON t.entity_id = u.entity_id AND t.time_index = u.ultimo\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "purple",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "situacao"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Apagado",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Aceso",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "2": {
+                        "text": "Falha",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "3": {
+                        "text": "Offline",
+                        "color": "purple",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "atualizado em"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Consumo por poste (W)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time_index AS \"time\", replace(entity_id, 'urn:ngsi-ld:Streetlight:', 'Poste ') AS metric, powerconsumption AS value\nFROM mtopeniot.etstreetlight WHERE $__timeFilter(time_index) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "insertNulls": 120000
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Corrente por poste (A) - limite 0,7 A",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time_index AS \"time\", replace(entity_id, 'urn:ngsi-ld:Streetlight:', 'Poste ') AS metric, \"current\" AS value\nFROM mtopeniot.etstreetlight WHERE $__timeFilter(time_index) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "amp",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            },
+            "insertNulls": 120000
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.7
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Temperatura dos sensores (C) - limite 45 C",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time_index AS \"time\", replace(entity_id, 'urn:ngsi-ld:AirQualityObserved:SL-', 'Sensor ') AS metric, temperature AS value\nFROM mtopeniot.etairqualityobserved WHERE $__timeFilter(time_index) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            },
+            "insertNulls": 120000
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 45
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "PM2.5 dos sensores (ug/m3) - limite 150",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time_index AS \"time\", replace(entity_id, 'urn:ngsi-ld:AirQualityObserved:SL-', 'Sensor ') AS metric, pm25 AS value\nFROM mtopeniot.etairqualityobserved WHERE $__timeFilter(time_index) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: µg/m³",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            },
+            "insertNulls": 120000
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 150
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Ultimas analises da LLM (GE de analise)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "cratedb"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "cratedb"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ts AS \"analise em\", modelo, periodo_horas AS \"periodo (h)\", qtd_anomalias AS anomalias, resumo\nFROM doc.analise_llm ORDER BY ts DESC LIMIT 3"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "analise em"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsLocal"
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "modelo"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "periodo (h)"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "anomalias"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md"
       }
     }
   ]
