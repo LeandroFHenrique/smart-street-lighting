@@ -1,0 +1,698 @@
+{
+  "info": {
+    "name": "Smart Street Lighting - UFRN",
+    "_postman_id": "5f0c9a52-7a3e-4f3b-9d61-a1b2c3d4e5f6",
+    "description": "Consultas do projeto Smart Street Lighting (FIWARE, NGSI-LD).\n\nAntes de usar: em Variables, preencha o *Current value* de client_id, client_secret e senha (copie do .env: KEYROCK_APP_ID, KEYROCK_CLIENT_SECRET e KEYROCK_USERS_PASS). Nao salve esses valores no Initial value, para nao irem ao Git.\n\nOrdem: rode primeiro '0. Autenticacao > Token do Keyrock'; o token fica guardado em {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Datas usadas nas consultas de historico (UTC, formato ISO)",
+          "const agora = Date.now();",
+          "pm.collectionVariables.set('desde_1h',  new Date(agora - 3600e3).toISOString());",
+          "pm.collectionVariables.set('desde_6h',  new Date(agora - 6 * 3600e3).toISOString());",
+          "pm.collectionVariables.set('desde_24h', new Date(agora - 24 * 3600e3).toISOString());"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "keyrock",
+      "value": "http://localhost:3005"
+    },
+    {
+      "key": "pep",
+      "value": "http://localhost:1027"
+    },
+    {
+      "key": "ql",
+      "value": "http://localhost:8668"
+    },
+    {
+      "key": "crate",
+      "value": "http://localhost:4200"
+    },
+    {
+      "key": "ge",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "usuario",
+      "value": "analista"
+    },
+    {
+      "key": "client_id",
+      "value": ""
+    },
+    {
+      "key": "client_secret",
+      "value": ""
+    },
+    {
+      "key": "senha",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "poste",
+      "value": "001"
+    },
+    {
+      "key": "desde_1h",
+      "value": ""
+    },
+    {
+      "key": "desde_6h",
+      "value": ""
+    },
+    {
+      "key": "desde_24h",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Autenticacao (Keyrock)",
+      "item": [
+        {
+          "name": "Token do Keyrock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{keyrock}}/oauth2/token",
+              "host": [
+                "{{keyrock}}"
+              ],
+              "path": [
+                "oauth2",
+                "token"
+              ],
+              "query": []
+            },
+            "description": "Pede um token OAuth2 (password grant) para o usuario {{usuario}}@ssl.local e guarda em {{token}}. Troque {{usuario}} para administrador, operador ou analista.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "username",
+                  "value": "{{usuario}}@ssl.local"
+                },
+                {
+                  "key": "password",
+                  "value": "{{senha}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{client_id}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{client_secret}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Historico (QuantumLeap + CrateDB)",
+      "item": [
+        {
+          "name": "H1 - Ultimas 20 leituras de consumo de um poste",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Fiware-Service",
+                "value": "openiot"
+              },
+              {
+                "key": "Fiware-ServicePath",
+                "value": "/"
+              }
+            ],
+            "url": {
+              "raw": "{{ql}}/v2/entities/urn:ngsi-ld:Streetlight:{{poste}}/attrs/powerConsumption?type=Streetlight&lastN=20",
+              "host": [
+                "{{ql}}"
+              ],
+              "path": [
+                "v2",
+                "entities",
+                "urn:ngsi-ld:Streetlight:{{poste}}",
+                "attrs",
+                "powerConsumption"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Streetlight"
+                },
+                {
+                  "key": "lastN",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Serie temporal de powerConsumption (W) do poste {{poste}}: as 20 leituras mais recentes gravadas pelo QuantumLeap."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retornou dados', () => pm.expect(pm.response.text().length).to.be.above(20));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H2 - Consumo medio por hora nas ultimas 24 h",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Fiware-Service",
+                "value": "openiot"
+              },
+              {
+                "key": "Fiware-ServicePath",
+                "value": "/"
+              }
+            ],
+            "url": {
+              "raw": "{{ql}}/v2/entities/urn:ngsi-ld:Streetlight:{{poste}}/attrs/powerConsumption?type=Streetlight&aggrMethod=avg&aggrPeriod=hour&fromDate={{desde_24h}}",
+              "host": [
+                "{{ql}}"
+              ],
+              "path": [
+                "v2",
+                "entities",
+                "urn:ngsi-ld:Streetlight:{{poste}}",
+                "attrs",
+                "powerConsumption"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Streetlight"
+                },
+                {
+                  "key": "aggrMethod",
+                  "value": "avg"
+                },
+                {
+                  "key": "aggrPeriod",
+                  "value": "hour"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "{{desde_24h}}"
+                }
+              ]
+            },
+            "description": "Agregacao no servidor: media de powerConsumption do poste {{poste}} hora a hora, desde {{desde_24h}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retornou dados', () => pm.expect(pm.response.text().length).to.be.above(20));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H3 - Corrente maxima de cada poste nas ultimas 6 h",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Fiware-Service",
+                "value": "openiot"
+              },
+              {
+                "key": "Fiware-ServicePath",
+                "value": "/"
+              }
+            ],
+            "url": {
+              "raw": "{{ql}}/v2/types/Streetlight/attrs/current?aggrMethod=max&fromDate={{desde_6h}}",
+              "host": [
+                "{{ql}}"
+              ],
+              "path": [
+                "v2",
+                "types",
+                "Streetlight",
+                "attrs",
+                "current"
+              ],
+              "query": [
+                {
+                  "key": "aggrMethod",
+                  "value": "max"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "{{desde_6h}}"
+                }
+              ]
+            },
+            "description": "Consulta por tipo: maior corrente (A) de todos os postes desde {{desde_6h}}. Picos acima de 0,7 A indicam sobrecorrente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retornou dados', () => pm.expect(pm.response.text().length).to.be.above(20));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H4 - PM2.5 e nivel do ar perto de um poste na ultima hora",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Fiware-Service",
+                "value": "openiot"
+              },
+              {
+                "key": "Fiware-ServicePath",
+                "value": "/"
+              }
+            ],
+            "url": {
+              "raw": "{{ql}}/v2/entities/urn:ngsi-ld:AirQualityObserved:SL-{{poste}}?type=AirQualityObserved&attrs=pm25,airQualityLevel&fromDate={{desde_1h}}",
+              "host": [
+                "{{ql}}"
+              ],
+              "path": [
+                "v2",
+                "entities",
+                "urn:ngsi-ld:AirQualityObserved:SL-{{poste}}"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "AirQualityObserved"
+                },
+                {
+                  "key": "attrs",
+                  "value": "pm25,airQualityLevel"
+                },
+                {
+                  "key": "fromDate",
+                  "value": "{{desde_1h}}"
+                }
+              ]
+            },
+            "description": "Historico do sensor ambiental do poste {{poste}} (AirQualityObserved): pm25 e airQualityLevel desde {{desde_1h}}. Base da deteccao de incendio."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retornou dados', () => pm.expect(pm.response.text().length).to.be.above(20));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "H5 - Alertas das ultimas 24 h por tipo (SQL no CrateDB)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{crate}}/_sql",
+              "host": [
+                "{{crate}}"
+              ],
+              "path": [
+                "_sql"
+              ],
+              "query": []
+            },
+            "description": "Resumo do historico de alertas: quantos alertas de cada tipo e severidade foram emitidos nas ultimas 24 h (regras, LLM e INPE).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stmt\": \"SELECT subcategory AS tipo, severity AS severidade, count(DISTINCT entity_id) AS alertas, max(dateissued) AS ultimo FROM mtopeniot.etalert WHERE time_index > now() - INTERVAL '24 hours' GROUP BY subcategory, severity ORDER BY alertas DESC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retornou dados', () => pm.expect(pm.response.text().length).to.be.above(20));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Estado atual (Orion-LD pelo PEP Proxy)",
+      "item": [
+        {
+          "name": "Postes agora (com token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Auth-Token",
+                "value": "{{token}}"
+              },
+              {
+                "key": "NGSILD-Tenant",
+                "value": "openiot"
+              },
+              {
+                "key": "Link",
+                "value": "<http://ld-context/ngsi-context.jsonld>; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\""
+              }
+            ],
+            "url": {
+              "raw": "{{pep}}/ngsi-ld/v1/entities?type=Streetlight&options=keyValues&attrs=powerState,powerConsumption,status",
+              "host": [
+                "{{pep}}"
+              ],
+              "path": [
+                "ngsi-ld",
+                "v1",
+                "entities"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Streetlight"
+                },
+                {
+                  "key": "options",
+                  "value": "keyValues"
+                },
+                {
+                  "key": "attrs",
+                  "value": "powerState,powerConsumption,status"
+                }
+              ]
+            },
+            "description": "Estado atual dos 10 postes, passando pelo PEP Proxy (Wilma) com o token do Keyrock."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alertas abertos agora",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Auth-Token",
+                "value": "{{token}}"
+              },
+              {
+                "key": "NGSILD-Tenant",
+                "value": "openiot"
+              },
+              {
+                "key": "Link",
+                "value": "<http://ld-context/ngsi-context.jsonld>; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\""
+              }
+            ],
+            "url": {
+              "raw": "{{pep}}/ngsi-ld/v1/entities?type=Alert&options=keyValues&attrs=subCategory,severity,description,validTo",
+              "host": [
+                "{{pep}}"
+              ],
+              "path": [
+                "ngsi-ld",
+                "v1",
+                "entities"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Alert"
+                },
+                {
+                  "key": "options",
+                  "value": "keyValues"
+                },
+                {
+                  "key": "attrs",
+                  "value": "subCategory,severity,description,validTo"
+                }
+              ]
+            },
+            "description": "Alertas guardados no Orion-LD (estado atual)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sem token: deve ser recusado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "NGSILD-Tenant",
+                "value": "openiot"
+              },
+              {
+                "key": "Link",
+                "value": "<http://ld-context/ngsi-context.jsonld>; rel=\"http://www.w3.org/ns/json-ld#context\"; type=\"application/ld+json\""
+              }
+            ],
+            "url": {
+              "raw": "{{pep}}/ngsi-ld/v1/entities?type=Streetlight",
+              "host": [
+                "{{pep}}"
+              ],
+              "path": [
+                "ngsi-ld",
+                "v1",
+                "entities"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Streetlight"
+                }
+              ]
+            },
+            "description": "Prova da seguranca: sem X-Auth-Token o PEP Proxy responde 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. GE de analise (regras + LLM)",
+      "item": [
+        {
+          "name": "Saude do GE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ge}}/health",
+              "host": [
+                "{{ge}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            },
+            "description": "Mostra o modelo da LLM e quantos alertas das regras estao abertos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estatisticas enviadas a LLM",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ge}}/estatisticas?periodo_horas=6",
+              "host": [
+                "{{ge}}"
+              ],
+              "path": [
+                "estatisticas"
+              ],
+              "query": [
+                {
+                  "key": "periodo_horas",
+                  "value": "6"
+                }
+              ]
+            },
+            "description": "Resumo do historico (sem chamar a LLM) que o GE monta a partir do CrateDB."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analisar com a LLM",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{ge}}/analyze",
+              "host": [
+                "{{ge}}"
+              ],
+              "path": [
+                "analyze"
+              ],
+              "query": []
+            },
+            "description": "Chama a LLM (Gemini) sobre o historico e publica as anomalias como Alert. Pode levar ate 1 minuto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"periodo_horas\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
