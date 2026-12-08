@@ -32,6 +32,19 @@ if ($Limpar) {
     $json = (curl.exe -s -H "@$AuthFile" "$OrionBase/entities?type=Alert&q=$q&attrs=dataProvider&limit=100" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join ''
     $removidos = 0
     $alertas = $json | ConvertFrom-Json      # variavel antes do foreach: no PS 5.1 a lista chega como um item so
+    # Antes de apagar, encerra o alerta (validTo = agora): o QuantumLeap grava o encerramento
+    # no historico e o painel do Grafana deixa de mostra-lo como ativo.
+    $agoraUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+    $corpo    = Join-Path $env:TEMP 'encerrar-foco.json'
+    ('{"validTo":{"type":"Property","value":{"@type":"DateTime","@value":"' + $agoraUtc + '"}}}') |
+        Set-Content -Path $corpo -Encoding ascii
+    foreach ($a in $alertas) {
+        if ($a.id) {
+            curl.exe -s -H "@$AuthFile" -o NUL -X PATCH "$OrionBase/entities/$($a.id)/attrs" -H 'Content-Type: application/json' `
+                -H "@$linkFile" -H 'NGSILD-Tenant: openiot' --data-binary "@$corpo" | Out-Null
+        }
+    }
+    if ($alertas) { Start-Sleep -Seconds 2 }   # da tempo de a notificacao chegar ao QuantumLeap
     foreach ($a in $alertas) {
         if ($a.id) {
             curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$OrionBase/entities/$($a.id)" -H 'NGSILD-Tenant: openiot' | Out-Null

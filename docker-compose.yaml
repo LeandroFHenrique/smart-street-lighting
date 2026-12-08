@@ -156,6 +156,26 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      # TASK-22: login pelo Keyrock (OAuth2). O navegador vai ao Keyrock em localhost;
+      # o Grafana troca o codigo pelo token e le o usuario pela rede interna (keyrock:3005).
+      - GF_SERVER_ROOT_URL=http://localhost:${GRAFANA_HOST_PORT}
+      - GF_AUTH_GENERIC_OAUTH_ENABLED=true
+      - GF_AUTH_GENERIC_OAUTH_NAME=Keyrock (FIWARE)
+      - GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP=true
+      - GF_AUTH_GENERIC_OAUTH_CLIENT_ID=${KEYROCK_APP_ID}
+      - GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET=${KEYROCK_CLIENT_SECRET}
+      - GF_AUTH_GENERIC_OAUTH_SCOPES=bearer
+      - GF_AUTH_GENERIC_OAUTH_USE_PKCE=false
+      - GF_AUTH_GENERIC_OAUTH_AUTH_STYLE=InHeader
+      - GF_AUTH_GENERIC_OAUTH_AUTH_URL=http://localhost:${KEYROCK_HOST_PORT}/oauth2/authorize
+      - GF_AUTH_GENERIC_OAUTH_TOKEN_URL=http://keyrock:3005/oauth2/token
+      - GF_AUTH_GENERIC_OAUTH_API_URL=http://keyrock:3005/user
+      - GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH=username || given_name
+      - GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH=username || given_name
+      - GF_AUTH_GENERIC_OAUTH_EMAIL_ATTRIBUTE_PATH=email || join('', [given_name, '@ssl.local'])
+      # Papeis do Keyrock -> papeis do Grafana: Administrador=Admin, Operador=Editor, Analista=Viewer
+      - GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH=contains(roles[*].name, 'Administrador') && 'Admin' || contains(roles[*].name, 'Operador') && 'Editor' || 'Viewer'
+      - GF_AUTH_SIGNOUT_REDIRECT_URL=http://localhost:${KEYROCK_HOST_PORT}/auth/external_logout?_method=DELETE&client_id=${KEYROCK_APP_ID}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
