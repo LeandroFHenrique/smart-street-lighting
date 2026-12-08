@@ -17,7 +17,7 @@ $linkFile = Join-Path $env:TEMP 'link.txt'
     Set-Content -Path $linkFile -Encoding ascii
 
 $falhas = 0
-foreach ($f in (Get-ChildItem -Path $PSScriptRoot -Filter 'ql-*.json' | Sort-Object Name)) {
+foreach ($f in (Get-ChildItem -Path $PSScriptRoot -Filter '*.json' | Sort-Object Name)) {
     $id = (Get-Content -Path $f.FullName -Raw | ConvertFrom-Json).id
 
     curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$orion/subscriptions/$id" -H "NGSILD-Tenant: $tenant" | Out-Null

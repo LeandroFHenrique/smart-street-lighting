@@ -1,0 +1,11 @@
+{
+  "id": "urn:ngsi-ld:Subscription:ge-regras",
+  "type": "Subscription",
+  "description": "Leituras dos postes e sensores ambientais para o motor de regras do GE de analise",
+  "entities": [{"type": "Streetlight"}, {"type": "AirQualityObserved"}],
+  "notification": {
+    "attributes": ["powerState", "powerConsumption", "current", "temperature", "co", "pm25", "location"],
+    "format": "normalized",
+    "endpoint": {"uri": "http://ge-analise:8080/notify", "accept": "application/json"}
+  }
+}

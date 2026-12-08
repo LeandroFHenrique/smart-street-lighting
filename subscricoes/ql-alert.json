@@ -14,7 +14,10 @@
       "severity",
       "description",
       "alertSource",
-      "location"
+      "location",
+      "dataProvider",
+      "dateIssued",
+      "validTo"
     ],
     "format": "normalized",
     "endpoint": {

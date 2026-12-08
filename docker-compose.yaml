@@ -296,6 +296,45 @@ services:
       retries: 10
       start_period: 20s
 
+  # -----------------------------------------------
+  # GE DE ANALISE (TASK-14 a 17 e TASK-30)
+  # -----------------------------------------------
+  # Motor de regras (alertas em tempo real) + analise do historico com LLM (Gemini)
+  ge-analise:
+    build: ./ge-analise
+    image: smart-street-lighting/ge-analise:1.0
+    container_name: fiware-ge-analise
+    hostname: ge-analise
+    restart: unless-stopped
+    depends_on:
+      pep-proxy:
+        condition: service_healthy
+      cratedb:
+        condition: service_healthy
+    ports:
+      - "${GE_HOST_PORT}:8080"
+    environment:
+      - ORION_URL=http://pep-proxy:1027
+      - KEYROCK_URL=http://keyrock:3005
+      - KEYROCK_APP_ID=${KEYROCK_APP_ID}
+      - KEYROCK_CLIENT_SECRET=${KEYROCK_CLIENT_SECRET}
+      - ORION_USUARIO=operador@ssl.local
+      - ORION_SENHA=${KEYROCK_USERS_PASS}
+      - TENANT=openiot
+      - CONTEXTO=http://ld-context/ngsi-context.jsonld
+      - CRATE_URL=http://cratedb:4200
+      - LLM_BASE_URL=${LLM_BASE_URL}
+      - LLM_MODEL=${LLM_MODEL}
+      - LLM_API_KEY=${LLM_API_KEY}
+      - GE_INTERVALO_ANALISE=${GE_INTERVALO_ANALISE}
+      - GE_REGRA_DIURNO=${GE_REGRA_DIURNO}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
 volumes:
   mongo-data:
   cratedata:
