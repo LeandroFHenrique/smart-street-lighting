@@ -1,0 +1,60 @@
+flowchart TB
+  %% Smart Street Lighting - arquitetura final (TASK-02)
+  classDef fiware fill:#e8f1fb,stroke:#2f6fb3,color:#0b2a4a
+  classDef dado fill:#eef7ea,stroke:#3d8b37,color:#16361a
+  classDef seg fill:#fdf0e6,stroke:#c26a1b,color:#4a2408
+  classDef ext fill:#ffffff,stroke:#777,color:#222,stroke-dasharray:4 3
+  classDef proj fill:#f3ecfb,stroke:#7a4cb0,color:#2b1546
+
+  subgraph L1["Fontes de dados"]
+    SIM["Simulador MQTT<br/>10 postes + 10 sensores<br/>dia/noite, falhas, incendio"]:::proj
+    INPE["INPE Queimadas<br/>focos de calor"]:::ext
+    METEO["INMET / Open-Meteo<br/>clima de Natal"]:::ext
+    USR["Operador / Analista<br/>scripts e Postman"]:::ext
+  end
+
+  subgraph L2["Ingestao e seguranca"]
+    MQ["Mosquitto<br/>MQTT"]:::fiware
+    IOTA["IoT Agent JSON<br/>MQTT para NGSI-LD"]:::fiware
+    CON["Conector de<br/>dados abertos"]:::proj
+    PEP["Wilma PEP Proxy<br/>controle de acesso"]:::seg
+    KR["Keyrock IdM<br/>OAuth2 e papeis"]:::seg
+    MY[("MySQL")]:::dado
+  end
+
+  subgraph L3["Core Context Management"]
+    CTX["ld-context<br/>@context Smart Data Models"]:::proj
+    ORION["Orion-LD<br/>Context Broker"]:::fiware
+    MONGO[("MongoDB")]:::dado
+  end
+
+  subgraph L4["Historico, analise e visualizacao"]
+    QL["QuantumLeap"]:::fiware
+    CRATE[("CrateDB<br/>series temporais")]:::dado
+    GRAF["Grafana<br/>mapa, alertas, series"]:::fiware
+    GE["GE de analise<br/>regras + LLM"]:::proj
+    GEM["Gemini API<br/>LLM"]:::ext
+  end
+
+  SIM -- MQTT --> MQ --> IOTA
+  INPE --> CON
+  METEO --> CON
+  USR -- token --> KR
+  USR -- "NGSI-LD + token" --> PEP
+  CON -- "NGSI-LD + token" --> PEP
+  PEP -- valida --> KR
+  KR --- MY
+  IOTA -- "NGSI-LD (rede interna)" --> ORION
+  PEP -- autorizado --> ORION
+  ORION --- MONGO
+  ORION -.- CTX
+  ORION -- "subscricoes ql-*" --> QL --> CRATE --> GRAF
+  ORION -- "subscricao ge-regras" --> GE
+  GE -- "le historico, grava resumo" --> CRATE
+  GE -- "estatisticas" --> GEM
+  GE -- "Alert + token" --> PEP
+
+  style L1 fill:#fafafa,stroke:#bbb
+  style L2 fill:#fafafa,stroke:#bbb
+  style L3 fill:#fafafa,stroke:#bbb
+  style L4 fill:#fafafa,stroke:#bbb
