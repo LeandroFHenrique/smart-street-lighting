@@ -30,6 +30,7 @@ Detalhes de cada componente e fluxo: [docs/arquitetura.md](docs/arquitetura.md).
 | 4. Visualizacao | **Grafana**: mapa por situacao, alertas ativos, series temporais e resumos da LLM |
 | 5. GE com LLM | **GE de analise** (FastAPI): motor de regras em tempo real + analise do historico com Gemini |
 | 6. Pelo menos 3 modelos de dados | **7 modelos**: Streetlight, StreetlightGroup, StreetlightControlCabinet, Device, AirQualityObserved, WeatherObserved, Alert |
+| Atuacao nos dispositivos | Comandos `switchOn`, `switchOff`, `setDimming` e `auto` pelo IoT Agent; o GE acende os postes a ate 300 m de um foco de incendio |
 | Ingestao de dados dinamicos | Dispositivos IoT (MQTT), INPE (focos de calor) e clima (INMET, com Open-Meteo como reserva) |
 
 ---
@@ -93,7 +94,7 @@ Evite `docker compose down -v`: o `-v` apaga os volumes (entidades, historico e 
 
 | Servico | Endereco | Acesso |
 | --- | --- | --- |
-| Grafana (dashboard) | http://localhost:3000 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` |
+| Grafana (dashboard) | http://localhost:3000 | botao **Sign in with Keyrock (FIWARE)**; reserva: `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` |
 | PEP Proxy (API NGSI-LD) | http://localhost:1027/ngsi-ld/v1 | token OAuth2 do Keyrock |
 | Keyrock | http://localhost:3005 | `KEYROCK_ADMIN_EMAIL` / `KEYROCK_ADMIN_PASS` |
 | GE de analise (Swagger) | http://localhost:8080/docs | - |
@@ -104,11 +105,11 @@ O Orion-LD (porta 1026) **nao e exposto**: clientes so chegam a ele pelo PEP Pro
 
 ### Usuarios e papeis (Keyrock)
 
-| Usuario | Papel | Pode na API NGSI-LD |
-| --- | --- | --- |
-| administrador@ssl.local | Administrador | GET, POST, PATCH, PUT, DELETE |
-| operador@ssl.local | Operador | GET, POST, PATCH |
-| analista@ssl.local | Analista | GET |
+| Usuario | Papel | Pode na API NGSI-LD | Papel no Grafana |
+| --- | --- | --- | --- |
+| administrador@ssl.local | Administrador | GET, POST, PATCH, PUT, DELETE | Admin |
+| operador@ssl.local | Operador | GET, POST, PATCH | Editor |
+| analista@ssl.local | Analista | GET | Viewer |
 
 Senha dos tres: `KEYROCK_USERS_PASS` do `.env`.
 
@@ -125,10 +126,15 @@ Senha dos tres: `KEYROCK_USERS_PASS` do `.env`.
 | Incendio perto do poste 004 | `.\simulador\cenario.ps1 -Ativar incendio -Poste 004` |
 | Controlador do poste 009 offline | `.\simulador\cenario.ps1 -Ativar offline -Poste 009` |
 | Foco de calor do INPE (simulado) | `.\conector\simular-foco.ps1 -Poste 004` |
+| Comando para um poste | `.\iot\comando.ps1 -Poste 003 -Comando setDimming -Valor 0.3` (depois `-Comando auto`) |
+| Teste do acendimento perto de focos | `.\iot\testar-acendimento.ps1` (com `-Manter` para mostrar no mapa; encerrar com `-SoEncerrar`) |
 | Analise do historico com a LLM | `.\ge-analise\analisar.ps1 -Horas 1` |
 | Limpar cenarios e focos | `.\simulador\cenario.ps1 -Limpar` e `.\conector\simular-foco.ps1 -Limpar` |
 
 (Cada comando com `powershell -ExecutionPolicy Bypass -File` na frente.)
+Consultas prontas (token, historico, estado atual e GE): importe `postman/smart-street-lighting.postman_collection.json`
+no Postman e preencha o *Current value* de `client_id`, `client_secret` e `senha` (valores do `.env`).
+
 O roteiro completo da apresentacao esta em [docs/roteiro-demonstracao.md](docs/roteiro-demonstracao.md).
 
 ---
@@ -141,13 +147,14 @@ O roteiro completo da apresentacao esta em [docs/roteiro-demonstracao.md](docs/r
 | `context/`, `nginx/` | `@context` NGSI-LD (Smart Data Models) servido localmente |
 | `modelagem/` | Documento de modelagem, exemplo JSON-LD de cada modelo e validador |
 | `carga/` | Carga inicial: 10 postes, 10 controladores, 10 sensores, 2 grupos, 2 armarios |
-| `subscricoes/` | Subscricoes do QuantumLeap (`ql-*`) e do motor de regras (`ge-regras`) |
-| `iot/` | Provisionamento do IoT Agent (20 dispositivos MQTT) e teste |
+| `subscricoes/` | Subscricoes do QuantumLeap (`ql-*`), do motor de regras (`ge-regras`) e dos focos (`ge-incendio`) |
+| `iot/` | Provisionamento do IoT Agent (20 dispositivos MQTT), comandos e testes |
 | `simulador/` | Simulador MQTT com ciclo dia/noite e cenarios de falha e incendio |
 | `conector/` | Conector de dados abertos: clima (INMET/Open-Meteo) e focos de calor (INPE) |
 | `seguranca/` | Configuracao do Keyrock, teste do PEP Proxy e acesso autenticado dos scripts |
 | `ge-analise/` | GE de analise: motor de regras + LLM |
 | `grafana/` | Datasource e dashboard provisionados automaticamente |
+| `postman/` | Colecao Postman (historico no QuantumLeap/CrateDB, Orion-LD pelo PEP, GE) |
 | `testes/` | Teste ponta a ponta e relatorios |
 | `docs/` | Arquitetura e roteiro da demonstracao |
 
@@ -167,3 +174,5 @@ O roteiro completo da apresentacao esta em [docs/roteiro-demonstracao.md](docs/r
   valores oficiais (`fireRisk`, `forestFire`).
 - **Dispositivos simulados:** nao ha hardware real; o simulador publica pelo mesmo caminho (MQTT -> IoT Agent)
   que um controlador real usaria.
+- **Acendimento perto de focos:** o GE manda `setDimming 1.0` aos postes a ate `GE_RAIO_ACENDIMENTO_M` (300 m)
+  e `auto` quando o alerta termina; se um poste atende a dois focos, so volta ao automatico quando os dois acabam.
