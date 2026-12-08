@@ -31,7 +31,8 @@ if ($Limpar) {
     $q    = 'dataProvider%3D%3D%22INPE%20-%20Programa%20Queimadas%20(simulado)%22'
     $json = (curl.exe -s -H "@$AuthFile" "$OrionBase/entities?type=Alert&q=$q&attrs=dataProvider&limit=100" -H "@$linkFile" -H 'NGSILD-Tenant: openiot') -join ''
     $removidos = 0
-    foreach ($a in @($json | ConvertFrom-Json)) {
+    $alertas = $json | ConvertFrom-Json      # variavel antes do foreach: no PS 5.1 a lista chega como um item so
+    foreach ($a in $alertas) {
         if ($a.id) {
             curl.exe -s -H "@$AuthFile" -o NUL -X DELETE "$OrionBase/entities/$($a.id)" -H 'NGSILD-Tenant: openiot' | Out-Null
             $removidos++

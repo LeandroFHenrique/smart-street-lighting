@@ -15,6 +15,11 @@ Dois mecanismos no mesmo servico:
    validado) e publica cada anomalia como Alert. O resumo fica na tabela doc.analise_llm do
    CrateDB, para o Grafana.
 
+3) Acendimento automatico perto de focos de incendio (TASK-31)
+   Quando abre um alerta de incendio (regra fireRisk ou foco do INPE), o GE consulta no Orion-LD os
+   postes num raio de RAIO_ACENDIMENTO_M (consulta geografica) e manda o comando setDimming 1.0 pelo
+   IoT Agent, para iluminar a area e ajudar as equipes. Quando o alerta acaba, manda "auto".
+
 O acesso ao Orion-LD e feito pelo PEP Proxy, com token do Keyrock (TASK-13).
 A LLM e acessada pela API compativel com OpenAI (Gemini, Groq ou Ollama, por configuracao).
 """
@@ -43,6 +48,8 @@ APP_SECRET = os.getenv("KEYROCK_CLIENT_SECRET", "")
 ORION_USUARIO = os.getenv("ORION_USUARIO", "")
 ORION_SENHA = os.getenv("ORION_SENHA", "")
 CRATE = os.getenv("CRATE_URL", "http://cratedb:4200")
+IOTA = os.getenv("IOTA_URL", "http://iot-agent:4041")
+RAIO_ACENDIMENTO_M = int(os.getenv("GE_RAIO_ACENDIMENTO_M", "300"))
 
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai").rstrip("/")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemini-flash-latest")
@@ -152,6 +159,99 @@ def valor(entidade, nome):
         if "object" in a:
             return a["object"]
     return a
+
+
+# ------------------------------------------------------------------ comandos pelo IoT Agent (TASK-07 e 31)
+acionamentos = {}       # id do alerta de incendio -> lista de postes acesos por ele
+_lock_acion = threading.Lock()
+
+
+def comando(poste_id, nome, valor=""):
+    """Envia um comando NGSI-LD ao IoT Agent, que publica no MQTT /cmd do poste."""
+    corpo = json.dumps({"type": "Property", "value": valor}).encode()
+    req = urllib.request.Request(f"{IOTA}/ngsi-ld/v1/entities/{poste_id}/attrs/{nome}", data=corpo, method="PATCH",
+                                 headers={"Content-Type": "application/json", "Link": LINK, "NGSILD-Tenant": TENANT,
+                                          "fiware-service": TENANT, "fiware-servicepath": "/"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= resp.status < 300
+    except Exception as erro:  # noqa: BLE001
+        log(f"[comando] {nome} para {poste_id} falhou: {erro}")
+        return False
+
+
+def postes_proximos(lon, lat):
+    geo = urllib.parse.quote(f"near;maxDistance=={RAIO_ACENDIMENTO_M}")
+    coords = urllib.parse.quote(json.dumps([lon, lat], separators=(",", ":")))
+    status, lista = orion("GET", f"/ngsi-ld/v1/entities?type=Streetlight&georel={geo}&geometry=Point"
+                                 f"&coordinates={coords}&attrs=location&options=keyValues&limit=100")
+    if status != 200 or not isinstance(lista, list):
+        log(f"[incendio] consulta geografica falhou: HTTP {status} {str(lista)[:200]}")
+        return []
+    return [e["id"] for e in lista]
+
+
+def coordenadas(loc):
+    try:
+        lon, lat = loc["value"]["coordinates"][:2]
+        return float(lon), float(lat)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def acender_area(id_alerta, loc):
+    """Acende em 100% os postes perto do foco. Devolve a lista de postes acionados."""
+    with _lock_acion:
+        if id_alerta in acionamentos:
+            return acionamentos[id_alerta]
+        acionamentos[id_alerta] = []
+    c = coordenadas(loc) if loc else None
+    if not c:
+        return []
+    postes = postes_proximos(*c)
+    acesos = [p for p in postes if comando(p, "setDimming", 1.0)]
+    with _lock_acion:
+        acionamentos[id_alerta] = acesos
+    if acesos:
+        log(f"[incendio] {id_alerta}: postes acesos em 100% num raio de {RAIO_ACENDIMENTO_M} m: "
+            + ", ".join(numero_poste(p) for p in acesos))
+    return acesos
+
+
+def apagar_area(id_alerta):
+    """Devolve ao automatico os postes acesos por um alerta que acabou (se outro foco nao os usa)."""
+    with _lock_acion:
+        postes = acionamentos.pop(id_alerta, [])
+        ainda = {p for lista in acionamentos.values() for p in lista}
+    liberados = [p for p in postes if p not in ainda and comando(p, "auto")]
+    if liberados:
+        log(f"[incendio] {id_alerta} encerrado: postes de volta ao automatico: "
+            + ", ".join(numero_poste(p) for p in liberados))
+
+
+def tratar_alerta_externo(e):
+    """Alertas de foco de calor (conector do INPE): acende a area ao abrir."""
+    sub = valor(e, "subCategory")
+    if sub not in ("forestFire", "buildingFire") or e["id"] in acionamentos:
+        return
+    acesos = acender_area(e["id"], localizacao(e))
+    if acesos:
+        dados = valor(e, "data") if isinstance(valor(e, "data"), dict) else {}
+        upsert([{"id": e["id"], "type": "Alert",
+                 "data": prop({**dados, "postesAcionados": [numero_poste(p) for p in acesos]})}])
+
+
+def verificar_acionamentos():
+    """Apaga a area de focos do INPE que deixaram de existir ou expiraram."""
+    agora = agora_iso()
+    for id_alerta in list(acionamentos):
+        if ":SL" in id_alerta:       # alertas das regras sao encerrados pelas proprias regras
+            continue
+        status, a = orion("GET", f"/ngsi-ld/v1/entities/{id_alerta}?attrs=validTo&options=keyValues")
+        fim = a.get("validTo") if status == 200 and isinstance(a, dict) else None
+        fim = fim.get("@value") if isinstance(fim, dict) else fim
+        if status == 404 or (fim and str(fim) < agora):
+            apagar_area(id_alerta)
 
 
 # ------------------------------------------------------------------ CrateDB
@@ -307,12 +407,17 @@ def regras_ambiente(e):
         if id_alerta in alertas_abertos and (severidade == severidade_aberta.get(id_alerta) or severidade == "high"):
             return []   # ja aberto com esta severidade (ou mais grave)
         severidade_aberta[id_alerta] = severidade
+        acesos = acender_area(id_alerta, localizacao(e))
         return [montar_alerta(
             id_alerta, "fireRisk", severidade,
-            f"Possivel foco de incendio perto do poste {num}: " + ", ".join(gatilhos) + ".",
-            sid, localizacao(e), {"temperature": temp, "co": co, "pm25": pm25},
+            f"Possivel foco de incendio perto do poste {num}: " + ", ".join(gatilhos) + "."
+            + (f" Postes acesos em 100%: {', '.join(numero_poste(p) for p in acesos)}." if acesos else ""),
+            sid, localizacao(e), {"temperature": temp, "co": co, "pm25": pm25,
+                                  "postesAcionados": [numero_poste(p) for p in acesos]},
             categoria="naturalDisaster")]
     fim = encerrar_alerta(id_alerta)
+    if fim:
+        apagar_area(id_alerta)
     return [fim] if fim else []
 
 
@@ -324,6 +429,8 @@ def processar_notificacao(entidades):
             alertas += regras_poste(e)
         elif tipo.endswith("AirQualityObserved"):
             alertas += regras_ambiente(e)
+        elif tipo.endswith("Alert"):
+            tratar_alerta_externo(e)
     if alertas and upsert(alertas):
         for a in alertas:
             if "description" in a:
@@ -555,6 +662,7 @@ async def laco_offline():
         await asyncio.sleep(INTERVALO_OFFLINE)
         try:
             await asyncio.to_thread(verificar_offline)
+            await asyncio.to_thread(verificar_acionamentos)
         except Exception as erro:  # noqa: BLE001
             log(f"[regras] falha na verificacao de offline: {erro}")
 

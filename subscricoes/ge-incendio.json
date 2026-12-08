@@ -1,0 +1,23 @@
+{
+  "id": "urn:ngsi-ld:Subscription:ge-incendio",
+  "type": "Subscription",
+  "description": "Alertas para o acendimento automatico perto de focos de calor (TASK-31); o GE ignora os que nao sao forestFire",
+  "entities": [
+    {
+      "type": "Alert"
+    }
+  ],
+  "notification": {
+    "attributes": [
+      "subCategory",
+      "location",
+      "data",
+      "validTo"
+    ],
+    "format": "normalized",
+    "endpoint": {
+      "uri": "http://ge-analise:8080/notify",
+      "accept": "application/json"
+    }
+  }
+}

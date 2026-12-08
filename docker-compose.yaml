@@ -323,6 +323,8 @@ services:
       - TENANT=openiot
       - CONTEXTO=http://ld-context/ngsi-context.jsonld
       - CRATE_URL=http://cratedb:4200
+      - IOTA_URL=http://iot-agent:4041
+      - GE_RAIO_ACENDIMENTO_M=${GE_RAIO_ACENDIMENTO_M}
       - LLM_BASE_URL=${LLM_BASE_URL}
       - LLM_MODEL=${LLM_MODEL}
       - LLM_API_KEY=${LLM_API_KEY}

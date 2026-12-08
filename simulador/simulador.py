@@ -20,6 +20,10 @@ Cenarios (arquivo config/cenarios.json, relido a cada ciclo, sem reiniciar o con
 
 O campo "hora" do arquivo (ex.: "20:00") fixa o relogio simulado, util para demonstrar a noite
 durante o dia. Com "hora": null, vale a hora real de Natal.
+
+Comandos (TASK-07): o simulador assina /<APIKEY>/slNNN/cmd (topico onde o IoT Agent publica) e
+obedece a switchOn, switchOff, setDimming (0 a 1) e auto (volta ao ciclo dia/noite). A resposta vai
+para /<APIKEY>/slNNN/cmdexe e a nova leitura e publicada na hora.
 """
 
 import json
@@ -46,6 +50,8 @@ TENSAO = 220.0           # V
 ANOITECER = 17 + 40 / 60
 AMANHECER = 5 + 20 / 60
 INICIO_ECONOMIA = 23.0   # dimerizacao a 60%
+
+comandos_ativos = {}      # poste -> {"estado": "on"/"off", "nivel": 0..1} enquanto houver comando manual
 
 TIPOS = {"lampada", "sobrecorrente", "diurno", "consumo", "offline", "incendio"}
 
@@ -134,10 +140,15 @@ def intensidade_incendio(poste):
 def leitura_poste(poste, hora):
     noite = hora >= ANOITECER or hora < AMANHECER
     ligado = noite or ativo("diurno", poste)
+    manual = comandos_ativos.get(poste)
+    if manual:
+        ligado = manual["estado"] == "on"
     if not ligado:
         return {"p": "off", "l": 0, "w": 0, "c": 0, "v": round(TENSAO + random.uniform(-3, 3), 1), "s": "ok"}
 
     nivel = 0.6 if (noite and (hora >= INICIO_ECONOMIA or hora < AMANHECER)) else 1.0
+    if manual and manual.get("nivel") is not None:
+        nivel = manual["nivel"]
     potencia = POTENCIA_NOMINAL * nivel * random.uniform(0.97, 1.03)
     if ativo("consumo", poste):
         potencia *= 1 + min(0.8, 0.02 * minutos_ativo("consumo", poste) * 4)  # +8%/min, ate +80%
@@ -182,10 +193,55 @@ def leitura_ambiente(poste, hora):
             "pm25": round(pm25), "pm10": round(pm10), "q": nivel_qualidade(pm25)}
 
 
+def publicar_poste(cliente, poste):
+    lp = leitura_poste(poste, hora_simulada())
+    cliente.publish(f"/json/{APIKEY}/sl{poste}/attrs", json.dumps(lp), qos=1)
+    return lp
+
+
+def ao_receber(cliente, _userdata, msg):
+    """Comando do IoT Agent: {"switchOn": ...}, {"switchOff": ...}, {"setDimming": 0.5} ou {"auto": ...}."""
+    partes = msg.topic.strip("/").split("/")
+    dispositivo = partes[-2]
+    if not dispositivo.startswith("sl") or not dispositivo[2:].isdigit():
+        return
+    poste = dispositivo[2:]
+    try:
+        cmd = json.loads(msg.payload or b"{}")
+    except ValueError:
+        print(f"[cmd] mensagem invalida em {msg.topic}: {msg.payload!r}", flush=True)
+        return
+    respostas = {}
+    for nome, valor in cmd.items():
+        if nome == "switchOn":
+            comandos_ativos[poste] = {"estado": "on", "nivel": comandos_ativos.get(poste, {}).get("nivel")}
+            respostas[nome] = "poste ligado"
+        elif nome == "switchOff":
+            comandos_ativos[poste] = {"estado": "off", "nivel": None}
+            respostas[nome] = "poste desligado"
+        elif nome == "setDimming":
+            try:
+                nivel = max(0.0, min(1.0, float(valor)))
+            except (TypeError, ValueError):
+                respostas[nome] = f"erro: nivel invalido {valor!r}"
+                continue
+            comandos_ativos[poste] = {"estado": "on" if nivel > 0 else "off", "nivel": nivel}
+            respostas[nome] = f"nivel {nivel:.0%}"
+        elif nome == "auto":
+            comandos_ativos.pop(poste, None)
+            respostas[nome] = "ciclo dia/noite automatico"
+        else:
+            respostas[nome] = "erro: comando desconhecido"
+    cliente.publish(f"/{APIKEY}/{dispositivo}/cmdexe", json.dumps(respostas), qos=1)
+    lp = publicar_poste(cliente, poste)
+    print(f"[cmd] poste {poste}: {cmd} -> {respostas} | agora {lp['p']} nivel {lp['l']}", flush=True)
+
+
 def main():
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="simulador-postes")
     cliente.on_connect = lambda c, u, f, rc, p: print(f"[mqtt] conectado a {MQTT_HOST}:{MQTT_PORT} (rc={rc})", flush=True)
     cliente.on_disconnect = lambda c, u, f, rc, p: print(f"[mqtt] desconectado (rc={rc})", flush=True)
+    cliente.on_message = ao_receber
     while True:
         try:
             cliente.connect(MQTT_HOST, MQTT_PORT, keepalive=60)
@@ -194,6 +250,8 @@ def main():
             print(f"[mqtt] aguardando broker: {erro}", flush=True)
             time.sleep(5)
     cliente.loop_start()
+    # Topicos de comando (o IoT Agent JSON publica em /<apikey>/<device>/cmd)
+    cliente.subscribe([(f"/{APIKEY}/+/cmd", 1), (f"/json/{APIKEY}/+/cmd", 1)])
 
     while True:
         carregar_cenarios()
@@ -209,7 +267,7 @@ def main():
             cliente.publish(f"/json/{APIKEY}/sl{poste}-amb/attrs", json.dumps(la), qos=1)
         hh, mm = int(hora), int((hora % 1) * 60)
         print(f"[ciclo] hora simulada {hh:02d}:{mm:02d} | postes ligados {ligados}/{len(postes)} | "
-              f"cenarios {sorted(inicio_cenario) or 'nenhum'}", flush=True)
+              f"cenarios {sorted(inicio_cenario) or 'nenhum'} | comandos {comandos_ativos or 'nenhum'}", flush=True)
         time.sleep(INTERVALO)
 
 

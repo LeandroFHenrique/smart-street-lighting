@@ -37,7 +37,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl001-amb",
@@ -115,7 +133,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl002-amb",
@@ -193,7 +229,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl003-amb",
@@ -271,7 +325,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl004-amb",
@@ -349,7 +421,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl005-amb",
@@ -427,7 +517,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl006-amb",
@@ -505,7 +613,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl007-amb",
@@ -583,7 +709,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl008-amb",
@@ -661,7 +805,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl009-amb",
@@ -739,7 +901,25 @@
           "type": "Text"
         }
       ],
-      "apikey": "ssl2026"
+      "apikey": "ssl2026",
+      "commands": [
+        {
+          "name": "switchOn",
+          "type": "command"
+        },
+        {
+          "name": "switchOff",
+          "type": "command"
+        },
+        {
+          "name": "setDimming",
+          "type": "command"
+        },
+        {
+          "name": "auto",
+          "type": "command"
+        }
+      ]
     },
     {
       "device_id": "sl010-amb",
