@@ -1,0 +1,20 @@
+Teste ponta a ponta - Smart Street Lighting
+Executado em 07/12/2026 21:25:41
+
+
+Item                       Resultado Segundos Detalhe                                                                                          
+----                       --------- -------- -------                                                                                          
+1. Infraestrutura          APROVADO       0,2 14 conteineres no ar                                                                             
+2. Seguranca               APROVADO       5,9 porta 1026 fechada; PEP: Resultado: PEP Proxy aplica as permissoes de cada papel.                
+3. Modelos de dados        APROVADO       1,9 Resultado: 7 de 7 exemplos validos.                                                              
+4. Entidades               APROVADO         1 Resultado: carga inicial completa e relacionamentos conferidos.                                  
+5. Telemetria MQTT         APROVADO       7,9 Resultado: mensagens MQTT chegaram ao Orion-LD.                                                  
+6. Historico (CrateDB)     APROVADO      20,3 ultimos 5 min: 207 leituras de postes, 201 de sensores                                           
+7. Motor de regras         APROVADO      10,6 Alert SL005-lampFailure aberto: Poste 005 ligado com consumo de 0.4 W: provavel lampada queimada.
+8. Dados abertos (INPE)    APROVADO       7,2 Alert do foco ligado ao poste 002 (high)                                                         
+9. GE com LLM              APROVADO       4,3 gemini-3.5-flash-lite respondeu em 4,2 s com 7 anomalia(s)                                       
+10. Visualizacao (Grafana) APROVADO       0,1 datasource CrateDB OK; dashboard com 11 paineis                                                  
+
+
+
+Resultado: 10 de 10 itens aprovados.
