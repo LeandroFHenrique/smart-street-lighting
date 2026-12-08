@@ -52,9 +52,9 @@
       "options": {
         "view": {
           "id": "coords",
-          "lat": -5.8428,
-          "lon": -35.1987,
-          "zoom": 17,
+          "lat": -5.83783,
+          "lon": -35.2001,
+          "zoom": 16,
           "allLayers": true
         },
         "controls": {
